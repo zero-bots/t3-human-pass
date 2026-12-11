@@ -4,3 +4,4 @@ node_modules
 !.env.example
 contract/target
 .vercel
+t3n-ids.local.json
