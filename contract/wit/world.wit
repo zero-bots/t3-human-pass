@@ -1,0 +1,31 @@
+// Host packages vendored from Terminal-3/trinity release testnet-v1.0.12
+// (81f207c00): host:interfaces@2.4.0 and host:tenant@2.0.0 (from agent-vault-starter).
+// Re-vendor from the release you deploy to if it changes.
+package z:human-pass@0.1.0;
+
+// tenant-base only: no HTTP. The pass is written by ZeroBots' issuer service and
+// only ever answered as yes/no; nothing stored here can leave the enclave.
+world human-pass {
+  import host:tenant/tenant-context@2.0.0;
+  import host:interfaces/logging@2.4.0;
+  import host:interfaces/kv-store@2.4.0;
+
+  export contracts;
+}
+
+interface contracts {
+  record generic-input {
+    input:        option<list<u8>>,
+    user-profile: option<list<u8>>,
+    context:      option<list<u8>>,
+  }
+
+  // Issuer service only, acting for the user who granted it: write/refresh the pass.
+  issue:  func(req: generic-input) -> result<list<u8>, string>;
+  // The user, or an agent the user granted: yes/no questions about the pass.
+  check:  func(req: generic-input) -> result<list<u8>, string>;
+  // Issuer service only: withdraw a pass (wallet no longer human, abuse).
+  revoke: func(req: generic-input) -> result<list<u8>, string>;
+  // The user, for themselves: delete their pass.
+  forget: func(req: generic-input) -> result<list<u8>, string>;
+}

@@ -1,0 +1,22 @@
+{
+  "name": "t3-human-pass",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test tests/",
+    "setup:t3": "tsx scripts/setup.ts"
+  },
+  "dependencies": {
+    "@terminal3/t3n-sdk": "latest",
+    "next": "15.5.7",
+    "react": "19.2.1",
+    "react-dom": "19.2.1",
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0"
+  }
+}
