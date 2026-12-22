@@ -99,7 +99,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between}
  <div class="wrap">
   <a class="brand" href="#top"><img src="assets/logo-a.svg" alt="">Human Pass <span class="dim sub" style="font-weight:400">on Terminal 3</span></a>
   <div class="links" id="links">
-   <a href="#how">How it works</a><a href="#proof">Proof</a><a href="#traction">Traction</a><a href="#dev">Developers</a><a href="#faq">FAQ</a><a href="https://github.com/zero-bots/t3-human-pass">GitHub</a>
+   <a href="#how">How it works</a><a href="#proof">Proof</a><a href="#traction">Traction</a><a href="#dev">Developers</a><a href="#faq">FAQ</a><a href="https://github.com/zero-bots/t3-human-pass">GitHub</a><a href="https://t3app.zerobots.network" style="color:var(--lime);font-weight:700">Get your pass</a>
   </div>
   <button class="iconbtn" id="menu" aria-expanded="false" aria-controls="links" aria-label="Open menu">☰</button>
   <button class="iconbtn" id="theme" aria-label="Switch light or dark theme">◐</button>
@@ -112,7 +112,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between}
   <div class="eyebrow">ZeroBots × Terminal 3 · T3N testnet</div>
   <h1>Tell an AI agent a <span class="lime">real human</span> is behind the account. Nothing else.</h1>
   <p class="lead">ZeroBots already checks which BNB Chain wallets are human. Human Pass turns that into a private credential inside Terminal 3's T3N. An agent you allow asks one question and gets <b>yes</b> or <b>no</b>. It never sees your wallet, your score or your name.</p>
-  <div class="btns"><a class="btn" href="#video">▶ Watch the demo</a><a class="btn ghost" href="https://github.com/zero-bots/t3-human-pass">Code on GitHub</a><a class="btn ghost" href="#status">Status, honestly</a></div>
+  <div class="btns"><a class="btn" href="https://t3app.zerobots.network">Get your pass →</a><a class="btn ghost" href="#video">▶ Watch the demo</a><a class="btn ghost" href="https://github.com/zero-bots/t3-human-pass">Code on GitHub</a><a class="btn ghost" href="#status">Status, honestly</a></div>
  </div>
  <div class="pass" role="img" aria-label="Example: the pass keeps wallet and score hidden; an agent's check returns three true values">
   <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><img src="assets/logo-a.svg" alt="" width="44" height="44"><div><b>Human Pass</b><br><span class="dim" style="font-size:14px">sealed inside T3N · contract 1280</span></div><span class="chip chip-demo" style="margin-left:auto">EXAMPLE</span></div>
@@ -209,7 +209,7 @@ has_pass:       true</pre><p class="dim" style="margin-top:12px;font-size:14px">
   <tr><td><code>revoke</code></td><td>issuer service</td><td class="mono">{"revoked":true}</td></tr>
   <tr><td><code>check</code></td><td>checker agent</td><td class="mono">verified_human: false</td></tr>
  </table></div>
- <p class="dim" style="margin-top:12px;font-size:15px">The "user" in this run is the developer's own DID. See <a href="#status">status</a> for why.</p>
+ <p class="dim" style="margin-top:12px;font-size:15px">The "user" in this run is the developer's own DID, a test, not a user.</p>
 </div></section>
 
 <section id="traction"><div class="wrap">
@@ -226,7 +226,7 @@ has_pass:       true</pre><p class="dim" style="margin-top:12px;font-size:14px">
  <div class="card" style="margin-top:16px">
   <span class="chip">TERMINAL 3 USAGE</span>
   <div class="stats">
-   <div class="stat"><b>0</b><small>real end users with a T3N Human Pass</small></div>
+   <div class="stat"><b id="live-passes">0</b><small>real users issued a T3N Human Pass through <a href="https://t3app.zerobots.network">t3app.zerobots.network</a>. Live count from <a href="https://t3app.zerobots.network/api/stats">/api/stats</a>; developer test DIDs are never counted.</small></div>
    <div class="stat"><b>0</b><small>calls in the signed T3N org usage report, last 24 h (22 Dec 2026)</small></div>
    <div class="stat"><b>~7,800</b><small>testnet credits used by our own development DIDs since 12 Dec. Not users.</small></div>
   </div>
@@ -238,8 +238,9 @@ has_pass:       true</pre><p class="dim" style="margin-top:12px;font-size:14px">
  <h2>What works, what is blocked</h2>
  <div class="cards" style="margin-top:22px">
   <div class="card"><span class="chip chip-lime">WORKS · TESTNET</span><p class="dim" style="margin-top:12px">Contract registered, private maps created, issuer and agent set up. Full run: grant, issue, check = yes, agent issue refused, revoke, check = no.</p></div>
-  <div class="card"><span class="chip chip-coral">BLOCKED</span><p class="dim" style="margin-top:12px">A brand-new user DID starts with 0 credits, and its first grant needs 10,000. Our org can't fund it until the DID is a registered user. We are testing email verification as that registration step, and we have asked Terminal 3 developer relations.</p></div>
-  <div class="card"><span class="chip">NOT BUILT YET</span><p class="dim" style="margin-top:12px">The public sign-up page. The SDK docs warn its WASM may not bundle for browsers, so sign-up will run on our server.</p></div>
+  <div class="card"><span class="chip chip-lime">UNBLOCKED · 22 DEC</span><p class="dim" style="margin-top:12px">New user DIDs now register through Terminal 3's email verification, which gives each user their own testnet starter credits. Tested end to end on a developer test DID: register, grant, issue, agent check = yes.</p></div>
+  <div class="card"><span class="chip">PILOT LIMITS</span><p class="dim" style="margin-top:12px">Sign-up is open on testnet at <a href="https://t3app.zerobots.network">t3app.zerobots.network</a> for wallets that already hold a ZeroBots Human Pass. Our issuer and checker agent run on limited test credits, so sign-ups pause cleanly if they run out.</p></div>
+  <div class="card"><span class="chip">NOT YET</span><p class="dim" style="margin-top:12px">Production (mainnet T3N) and self-custody sign-in from the browser. Today the user DID is custodial and the SDK runs on our server.</p></div>
  </div>
 </div></section>
 
@@ -294,8 +295,8 @@ npx tsx scripts/e2e.ts --as-tenant</pre>
 <section id="roadmap"><div class="wrap grid2">
  <div><div class="eyebrow">Roadmap</div><h2>Next</h2></div>
  <ol class="dim">
-  <li><b class="lime">Now:</b> register user DIDs through email verification so our org can sponsor them.</li>
-  <li>Open sign-up to the existing ZeroBots Human Pass holders.</li>
+  <li><b class="lime">Done:</b> user DIDs register through Terminal 3 email verification.</li>
+  <li><b class="lime">Now:</b> sign-up open to existing ZeroBots Human Pass holders.</li>
   <li>Publish the signed T3N usage report on this page, daily.</li>
   <li>A ready-made "is human?" agent for Telegram groups and airdrop claims.</li>
   <li>Move from testnet to production once Terminal 3 confirms the grant setup.</li>
@@ -305,7 +306,7 @@ npx tsx scripts/e2e.ts --as-tenant</pre>
 <section id="faq"><div class="wrap">
  <div class="eyebrow">FAQ</div>
  <h2>Questions</h2>
- <details><summary>Is this live for real users?</summary><p>Not yet. It works end to end on T3N testnet; new user DIDs are blocked on credits, as explained under Status.</p></details>
+ <details><summary>Is this live for real users?</summary><p>Yes, as a testnet pilot: holders of a ZeroBots Human Pass can sign up at t3app.zerobots.network. It is not on production T3N yet.</p></details>
  <details><summary>What does an agent learn about me?</summary><p>Three booleans: verified_human, min_score and has_pass. Not your wallet, score, history or name.</p></details>
  <details><summary>Who decides I'm human?</summary><p>ZeroBots' on-chain checks on BNB Chain (Binance Agent ID plus Human Pass). The scoring formula is public on zerobots.network.</p></details>
  <details><summary>Can an agent fake or write a pass?</summary><p>No. The contract accepts issue only from the configured ZeroBots issuer, acting for a user who granted it. An agent trying it gets 403.</p></details>
@@ -328,6 +329,7 @@ document.querySelectorAll('.sim button').forEach(b=>b.onclick=()=>{document.quer
 const L=document.getElementById('links'),M=document.getElementById('menu');
 M.onclick=()=>{const o=L.classList.toggle('open');M.setAttribute('aria-expanded',o)};
 L.querySelectorAll('a').forEach(a=>a.onclick=()=>{L.classList.remove('open');M.setAttribute('aria-expanded',false)});
+fetch("https://t3app.zerobots.network/api/stats").then(r=>r.json()).then(j=>{document.getElementById("live-passes").textContent=j.passes}).catch(()=>{});
 document.getElementById('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('theme',t)};
 </script>
 </body>

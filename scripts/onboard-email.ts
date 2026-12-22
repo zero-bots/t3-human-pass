@@ -17,11 +17,11 @@ step("user DID", did);
 
 const email = (await rl.question("Email to register this test user (you will get a code): ")).trim();
 const request = { emailChannel: { emailAddress: email } };
-step("otpRequest", await t3n.otpRequest(request));
+await t3n.otpRequest(request); step("code sent");
 const otpCode = (await rl.question("Code from the email: ")).trim();
 const v = await t3n.otpVerify({ otpCode, request });
 step("otpVerify", { status: v.status, isNewProfile: v.isNewProfile, mergeSuggestion: !!v.mergeSuggestion });
-try { step("submitUserInput", await t3n.submitUserInput({ profile: { email_address: email }, organisationDid: ids.orgDid })); }
+try { step("submitUserInput", await t3n.submitUserInput({ profile: { email_address: email }, organisationDid: ids.orgDid.replace("did:t3n:", "") })); }
 catch (e) { step("submitUserInput FAILED", (e as Error).message.slice(0, 300)); }
 
 // Admin side: attach to the org and fund from the developer balance.

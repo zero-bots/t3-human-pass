@@ -1,4 +1,5 @@
-export const metadata = { title: "ZeroBots Human Pass on Terminal 3", description: "Prove to any AI agent that a real human is behind your account, without showing your wallet." };
+import "./globals.css";
+export const metadata = { title: "Get your Human Pass on Terminal 3 · ZeroBots", description: "Turn your ZeroBots Human Pass into a private yes/no credential on Terminal 3's T3N.", icons: { icon: "/logo.svg" } };
 export default function RootLayout({ children }) {
-  return <html lang="en"><body style={{ fontFamily: "system-ui, sans-serif", maxWidth: 720, margin: "40px auto", padding: "0 16px" }}>{children}</body></html>;
+  return <html lang="en"><body>{children}</body></html>;
 }
