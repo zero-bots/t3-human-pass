@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Pass on Terminal 3 · ZeroBots</title>
+<meta name="description" content="A private 'real human' pass on Terminal 3's T3N. ZeroBots issues it from on-chain proof on BNB Chain; any AI agent you allow gets a yes or no, never your wallet.">
+<link rel="icon" href="assets/logo-a.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-display:swap}
+:root{--bg:#0A0C0F;--card:#12161B;--line:#252B36;--fg:#F2F4F7;--dim:#9AA3AF;--lime:#C6FF3D;--coral:#FF6B6B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Space Grotesk",system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:32px 20px 64px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+header img{width:48px;height:48px}
+header span{color:var(--dim);font-size:14px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:0 0 12px}
+h2{font-size:22px;margin:40px 0 12px}
+p{color:var(--dim);margin:0 0 12px}
+.lime{color:var(--lime)}
+code,.mono{font-family:"JetBrains Mono",monospace;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 56px;position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--lime);color:#0B0D10;font-weight:700;display:grid;place-items:center;font-size:14px}
+ol.steps b{color:var(--fg)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid var(--line)}
+.ok{background:var(--lime);color:#0B0D10;border-color:var(--lime)}
+.no{background:var(--coral);color:#0B0D10;border-color:var(--coral)}
+.demo{border:1px dashed var(--coral);color:var(--coral)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-block;padding:10px 18px;border-radius:12px;font-weight:700;text-decoration:none;color:#0B0D10;background:var(--lime)}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.sim{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.sim button{font:inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.sim button:focus-visible,.btn:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+pre{background:#07090B;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;margin:0}
+footer{margin-top:48px;color:var(--dim);font-size:13px}
+a{color:var(--lime)}
+</style>
+</head>
+<body>
+<main>
+<header><img src="assets/logo-a.svg" alt=""><div><b>Human Pass on Terminal 3</b><br><span>by ZeroBots · T3 Build+Scale Agent Micro Grant entry</span></div></header>
+
+<h1>Tell an AI agent a <span class="lime">real human</span> is behind the account. Nothing else.</h1>
+<p>ZeroBots already knows which BNB Chain wallets passed its bot checks. Human Pass turns that into a private credential inside Terminal 3's T3N. Any agent the user allows asks one question and gets <b>yes</b> or <b>no</b>. It never sees the wallet, the score or a name.</p>
+<div class="btns"><a class="btn" href="https://github.com/zero-bots/t3-human-pass">Code on GitHub</a><a class="btn ghost" href="#status">What works today</a><a class="btn ghost" href="https://zerobots.network">ZeroBots</a></div>
+
+<h2>How it works</h2>
+<ol class="steps">
+<li><b>Prove the wallet.</b> The user signs a link message, or (for Binance Agentic Wallet users) sends an exact tiny amount of BNB to themselves. The money stays in their wallet.</li>
+<li><b>Read the chain.</b> The ZeroBots issuer reads the public, read-only API <code>zerobots.network/api/human/&lt;wallet&gt;</code> on BNB Chain mainnet.</li>
+<li><b>Write the pass in a TEE.</b> If the wallet is human, the issuer service calls <code>issue</code> on the Human Pass contract on T3N for the user's <code>did:t3n</code>. The pass lasts 30 days.</li>
+<li><b>Grant an agent.</b> The user grants a named agent the <code>check</code> function only.</li>
+<li><b>The agent asks.</b> <code>check</code> returns <code>{verified_human, min_score, has_pass}</code> as true or false. The agent can't call <code>issue</code> (403), and after <code>revoke</code> it gets <b>no</b>.</li>
+</ol>
+
+<h2>Try the flow <span class="badge demo">DEMO DATA</span></h2>
+<p>This simulates the responses we recorded on T3 testnet. It does not call T3N from your browser.</p>
+<div class="card">
+<div class="sim" role="group" aria-label="Demo steps">
+<button data-k="issue">Issuer: issue</button><button data-k="check">Agent: check</button><button data-k="agentIssue">Agent: try issue</button><button data-k="revoke">Issuer: revoke</button><button data-k="after">Agent: check again</button>
+</div>
+<pre id="out" aria-live="polite" class="mono">Pick a step.</pre>
+</div>
+
+<h2 id="status">Status, honestly</h2>
+<div class="grid">
+<div class="card"><span class="badge ok">WORKS · TESTNET</span><p style="margin-top:10px">Contract <code>human-pass</code> registered on T3N testnet (contract id 1280). Organisation, issuer service and checker agent set up. Full run on 22 Dec 2026: grant, issue, agent check = yes, agent issue refused (403), revoke, agent check = no.</p></div>
+<div class="card"><span class="badge no">BLOCKED</span><p style="margin-top:10px">A brand-new user DID starts with 0 credits, and its first grant needs 10,000. The org can't fund it yet (the DID isn't a registered member). We asked Terminal 3 developer relations and are waiting for an answer. Until then the testnet run uses the developer's own DID as the user.</p></div>
+<div class="card"><span class="badge">NOT LIVE</span><p style="margin-top:10px">No real users yet, so no traction numbers. The browser sign-in is not built; the docs warn the SDK's WASM may not bundle for the web.</p></div>
+</div>
+
+<h2>Recorded testnet run</h2>
+<table>
+<tr><th>Step</th><th>Caller</th><th>Result</th></tr>
+<tr><td>grant issue + revoke, grant check</td><td>user DID</td><td>done</td></tr>
+<tr><td><code>issue</code></td><td>issuer service</td><td class="mono">{"issued":true}</td></tr>
+<tr><td><code>check</code></td><td>checker agent</td><td class="mono">verified_human: true, min_score: true, has_pass: true</td></tr>
+<tr><td><code>issue</code></td><td>checker agent</td><td>403, refused</td></tr>
+<tr><td><code>revoke</code></td><td>issuer service</td><td class="mono">{"revoked":true}</td></tr>
+<tr><td><code>check</code></td><td>checker agent</td><td class="mono">verified_human: false</td></tr>
+</table>
+
+<h2>Privacy</h2>
+<p>The pass lives in a T3N private map that only the Human Pass contract can read. Agents get booleans. The wallet-to-DID link is checked once by the issuer and not stored. For Agentic Wallet users the DID would be custodial (ZeroBots holds its key, derived per wallet); users who want self-custody can sign in with their own wallet instead.</p>
+
+<footer>Human Pass is a ZeroBots project. Contract code adapted from Terminal-3/agent-vault-starter (Apache-2.0). Contact: contact@zerobots.network</footer>
+</main>
+<script>
+const R={issue:'issuer -> issue(pii_did=user)\n{"issued":true,"expires_at":1800546427}',
+check:'agent -> check(pii_did=user)\n{"answers":{"has_pass":true,"min_score":true,"verified_human":true}}',
+agentIssue:'agent -> issue(pii_did=user)\nHTTP 403: the agent was only granted "check"',
+revoke:'issuer -> revoke(pii_did=user)\n{"revoked":true}',
+after:'agent -> check(pii_did=user)\n{"answers":{"verified_human":false}}'};
+document.querySelectorAll('.sim button').forEach(b=>b.onclick=()=>{document.getElementById('out').textContent='[DEMO DATA, recorded on T3 testnet]\n'+R[b.dataset.k]});
+</script>
+</body>
+</html>
