@@ -3,9 +3,11 @@ import { isAddress, getAddress } from "viem";
 import { humanOf } from "../../../lib/human.js";
 import { challenge } from "../../../lib/txproof.js";
 import { allow, ipOf } from "../../../lib/guard.js";
+import { signupsOpen, PAUSED } from "../../../lib/guard.js";
 
 export const runtime = "nodejs";
 export async function POST(req) {
+  if (!signupsOpen()) return Response.json({ paused: true, error: PAUSED }, { status: 503 });
   if (!allow("start:" + ipOf(req), 20, 10 * 60e3)) return Response.json({ error: "Too many tries. Wait 10 minutes." }, { status: 429 });
   const { wallet } = await req.json().catch(() => ({}));
   if (!isAddress(wallet || "")) return Response.json({ error: "Enter a BNB Chain wallet address (0x…)." }, { status: 400 });

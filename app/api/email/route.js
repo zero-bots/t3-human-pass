@@ -1,10 +1,12 @@
 // POST { proof, email }: Terminal 3 sends a sign-in code to the email. We don't store or log the email.
 import { readWalletToken, allow, ipOf, readPasses, walletHash } from "../../../lib/guard.js";
+import { signupsOpen, PAUSED } from "../../../lib/guard.js";
 import { requestOtp } from "../../../lib/t3user.js";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 export async function POST(req) {
+  if (!signupsOpen()) return Response.json({ paused: true, error: PAUSED }, { status: 503 });
   const { proof, email } = await req.json().catch(() => ({}));
   const wallet = readWalletToken(proof);
   if (!wallet) return Response.json({ error: "Wallet proof expired. Start again." }, { status: 400 });

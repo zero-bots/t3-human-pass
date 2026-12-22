@@ -1,6 +1,7 @@
 // POST { proof, email, code, firstName, lastName, consent }: verify the code, register the user's T3N DID,
 // read ZeroBots on BNB Chain, issue the pass, and let the ZeroBots checker agent ask the yes/no question.
 import { readWalletToken, allow, ipOf, recordPass } from "../../../lib/guard.js";
+import { signupsOpen, PAUSED } from "../../../lib/guard.js";
 import { verifyAndRegister } from "../../../lib/t3user.js";
 import { humanOf } from "../../../lib/human.js";
 import { issuePass, agentCheck } from "../../../lib/t3.js";
@@ -11,6 +12,7 @@ const name = (s) => String(s || "").trim().slice(0, 40);
 const outOfCredit = (e) => e?.reason === "insufficient_credit" || /InsufficientCredit/i.test(String(e?.message));
 
 export async function POST(req) {
+  if (!signupsOpen()) return Response.json({ paused: true, error: PAUSED }, { status: 503 });
   const b = await req.json().catch(() => ({}));
   const wallet = readWalletToken(b.proof);
   if (!wallet) return Response.json({ error: "Wallet proof expired. Start again." }, { status: 400 });

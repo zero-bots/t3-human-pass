@@ -35,10 +35,10 @@ export default function Home() {
     <main>
       <h1>Get your Human Pass on Terminal 3</h1>
       <p className="lead">For wallets that already hold a ZeroBots Human Pass on BNB Chain. Agents you allow will get a yes or no, never your wallet.</p>
-      <p className="note">Testnet pilot. Sign-ups are limited and may pause when our Terminal 3 test credits run out.</p>
+      {stats && !stats.open ? <p className="note"><b>Sign-ups open once Terminal 3 adds credits.</b> The contract and user onboarding are verified on testnet; we are waiting for credits so each new user can be registered. Nothing is collected on this page until then.</p> : <p className="note">Testnet pilot. Sign-ups are limited and pause if our Terminal 3 test credits run out.</p>}
       {stats && <div className="card stat"><b className="ok">{stats.passes}</b><span className="dim">passes issued on T3N through this page (real sign-ups only)</span></div>}
 
-      {S(1, "Your wallet", <form onSubmit={begin}>
+      {stats?.open && <>{S(1, "Your wallet", <form onSubmit={begin}>
         <label htmlFor="w">BNB Chain wallet address with a ZeroBots Human Pass</label>
         <input id="w" type="text" value={wallet} onChange={(e) => setWallet(e.target.value)} placeholder="0x…" autoComplete="off" required />
         <button disabled={busy}>{busy ? "Checking…" : "Check my wallet"}</button>
@@ -71,6 +71,7 @@ export default function Home() {
         <p className="dim">The ZeroBots checker agent just asked the contract. This is everything it learned:</p>
         <pre>{result.answers ? JSON.stringify(result.answers, null, 2) : "The check didn't run this time; your pass is issued."}</pre>
       </div>)}
+      </>}
       {err && <p className="err" role="alert">{err}</p>}
       <footer>A ZeroBots project · <a href="https://github.com/zero-bots/t3-human-pass">source</a> · <a href="/api/stats">public numbers</a> · contact@zerobots.network</footer>
     </main>
