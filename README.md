@@ -15,8 +15,8 @@ Site: https://t3.zerobots.network · Entry for the Terminal 3 Build+Scale Agent 
 | `human-pass` contract on T3N **testnet** (contract id 1280), private maps `pass` and `config` | works |
 | ZeroBots organisation, issuer service, checker agent | works |
 | End-to-end run: grant → `issue` → agent `check` = yes → agent `issue` refused (403) → `revoke` → agent `check` = no | works, re-run 22 Dec 2026 |
-| New end-user DIDs | **blocked**: a fresh DID has 0 credits and its first `updateMemberDelegation` needs 10,000; the org can't fund it (`user_did … does not exist`). We emailed Terminal 3 devrel and have no reply yet. The testnet run uses the developer's own DID as the user. |
-| Browser sign-in | not built (the SDK's WASM may not bundle for the web; see open questions) |
+| New end-user DIDs | **onboarding verified on a developer test; sign-ups wait for credits.** On 22 Dec 2026 a fresh test DID registered through Terminal 3 email verification (OTP), was funded by our org (a grant needs 10,000 available; about 440 are actually spent), granted our issuer and agent, got a pass, and the agent check said yes. That DID is a developer test, not a user. The org balance can't fund real users yet, so the sign-up app at [t3app.zerobots.network](https://t3app.zerobots.network) is deployed but paused until Terminal 3 adds credits. Real users: 0. |
+| Sign-up app | built and deployed at t3app.zerobots.network (server-side SDK, custodial user DID, paused until credits). Self-custody browser sign-in is not built. |
 | Real users / traction | none yet |
 
 The site's "Try the flow" box replays the recorded testnet responses and is labelled **DEMO DATA**. It does not call T3N.
