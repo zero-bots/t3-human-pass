@@ -23,7 +23,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 "Space Grotesk",system-ui,sans-serif;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:48px 48px}
 a{color:var(--lime)}
-code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.82em}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.82em;overflow-wrap:anywhere}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 section{padding:72px 0;border-top:1px solid var(--line)}
 h1{font-size:clamp(36px,5vw,58px);line-height:1.04;letter-spacing:-.02em;margin:0 0 20px}
@@ -61,6 +61,7 @@ nav.top .wrap{display:flex;align-items:center;gap:12px;height:64px;position:rela
 .hero{padding:72px 0 80px;border-top:0}
 .pass{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:var(--shadow)}
 .pass .row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.ask .yes{display:inline-block;margin:4px 0;line-height:1.4}
 .ask{margin-top:18px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;font:14px/1.7 "JetBrains Mono",monospace}
 .yes{display:inline-block;background:#C6FF3D;color:#0B0D10;border-radius:6px;padding:0 8px;font-weight:700}
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
@@ -125,7 +126,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between}
 
 <section id="problem"><div class="wrap">
  <div class="eyebrow">The problem</div>
- <h2>Agents need to know "is there a human?". Today they learn everything else too.</h2>
+ <h2>Agents need to know “is there a human?”. Today they learn everything else too.</h2>
  <p class="lead">Airdrops, agent payments and online communities are flooded by bot farms. The usual fixes, KYC, wallet history or a reputation score, hand the full record to every app and agent that asks. One yes/no bit is all most of them need.</p>
  <div class="compare">
   <div class="card"><span class="chip chip-coral">BEFORE</span><h3 style="margin-top:12px">What an agent usually gets</h3>
@@ -168,7 +169,7 @@ has_pass:       true</pre><p class="dim" style="margin-top:12px;font-size:14px">
 
 <section id="uses"><div class="wrap">
  <div class="eyebrow">Use cases</div>
- <h2>Anywhere an agent should only learn "human or not"</h2>
+ <h2>Anywhere an agent should only learn “human or not”</h2>
  <div class="cards" style="margin-top:24px">
   <div class="card"><h3>Airdrops and quests</h3><p class="dim">A claim agent checks <code>verified_human</code> before paying out. Farms of fresh wallets get nothing, and real users don't hand over their history.</p></div>
   <div class="card"><h3>Agent payments</h3><p class="dim">A merchant's agent accepts a paying agent only when a human stands behind it, without seeing whose wallet it is.</p></div>
@@ -209,7 +210,7 @@ has_pass:       true</pre><p class="dim" style="margin-top:12px;font-size:14px">
   <tr><td><code>revoke</code></td><td>issuer service</td><td class="mono">{"revoked":true}</td></tr>
   <tr><td><code>check</code></td><td>checker agent</td><td class="mono">verified_human: false</td></tr>
  </table></div>
- <p class="dim" style="margin-top:12px;font-size:15px">The "user" in this run is the developer's own DID, a test, not a user.</p>
+ <p class="dim" style="margin-top:12px;font-size:15px">The “user” in this run is the developer's own DID, a test, not a user.</p>
 </div></section>
 
 <section id="traction"><div class="wrap">
@@ -251,7 +252,7 @@ has_pass:       true</pre><p class="dim" style="margin-top:12px;font-size:14px">
   <li>The wallet-to-DID link is verified once by the issuer and not stored.</li>
   <li>For Agentic Wallet users the DID is custodial: ZeroBots derives one key per wallet and holds it. Users who want self-custody sign in with their own wallet instead.</li>
   <li>A pass expires after 30 days; the issuer re-checks the chain to renew it.</li>
-  <li>Human Pass means "this wallet passed ZeroBots' checks", not "this is a verified identity".</li>
+  <li>Human Pass means “this wallet passed ZeroBots' checks”, not “this is a verified identity”.</li>
  </ul>
 </div></section>
 
@@ -268,7 +269,8 @@ const r = await invoke({
   apiKey: process.env.AGENT_API_KEY, // agent granted `check`
   request: {
     contract_id,
-    contract_version: await getContractVersion(getNodeUrl(), contract_id),
+    contract_version:
+      await getContractVersion(getNodeUrl(), contract_id),
     function_name: "check",
     pii_did: userDid,                 // the user who granted you
     input: { rules: { min_score: 70, has_pass: true } }
@@ -288,7 +290,7 @@ npx tsx scripts/e2e.ts --as-tenant</pre>
 
 <section id="video"><div class="wrap">
  <div class="eyebrow">Demo</div>
- <h2>1:38 walkthrough</h2>
+ <h2>1:40 walkthrough</h2>
  <video controls preload="none" poster="assets/demo-poster.jpg"><source src="assets/demo.mp4" type="video/mp4">Your browser can't play this video. <a href="assets/demo.mp4">Download it</a>.</video>
 </div></section>
 
@@ -298,7 +300,7 @@ npx tsx scripts/e2e.ts --as-tenant</pre>
   <li><b class="lime">Done:</b> user onboarding through Terminal 3 email verification, tested on a developer DID.</li>
   <li><b class="lime">Next:</b> open sign-up to existing ZeroBots Human Pass holders once Terminal 3 adds credits.</li>
   <li>Publish the signed T3N usage report on this page, daily.</li>
-  <li>A ready-made "is human?" agent for Telegram groups and airdrop claims.</li>
+  <li>A ready-made “is human?” agent for Telegram groups and airdrop claims.</li>
   <li>Move from testnet to production once Terminal 3 confirms the grant setup.</li>
  </ol>
 </div></section>
