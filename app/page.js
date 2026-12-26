@@ -58,7 +58,7 @@ export default function Home() {
   </div>;
 
   return (<>
-    <div className="top"><div><img src="/logo.svg" alt="" />Yesper<a href="https://t3.zerobots.network">About</a></div></div>
+    <div className="top"><div><img src="/logo.svg" alt="" />Yesper<a href="https://yesper.gmcrypto.work">About</a></div></div>
     <main>
       <h1>{step === 5 ? "Your pass is sealed" : "Get your pass"}</h1>
       <p className="lead">For wallets that hold a ZeroBots Human Pass on BNB Chain. Agents you allow hear yes or no, and never see the wallet.</p>
@@ -90,7 +90,7 @@ export default function Home() {
         {err && <p className="err" role="alert" tabIndex={-1} ref={errBox}>{err}</p>}
       </section>
       {stats && <section className="card"><span className="big">{stats.passes}</span><p className="dim" style={{ margin: "8px 0 0" }}>real passes made here. Our own tests don’t count.</p></section>}
-      <footer><a href="https://t3.zerobots.network/proof.html">What works today</a><a href="https://github.com/zero-bots/t3-human-pass">Code</a><a href="/api/stats">Public numbers</a><a href="mailto:contact@zerobots.network">contact@zerobots.network</a></footer>
+      <footer><a href="https://yesper.gmcrypto.work/proof.html">What works today</a><a href="https://github.com/zero-bots/t3-human-pass">Code</a><a href="/api/stats">Public numbers</a><a href="mailto:contact@zerobots.network">contact@zerobots.network</a></footer>
     </main>
   </>);
 }

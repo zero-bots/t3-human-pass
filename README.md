@@ -4,7 +4,7 @@
 
 Yesper is a private pass on Terminal 3. ZeroBots checks a wallet on BNB Chain and seals the result in a protected contract. Agents you allow can ask about it. They never get the wallet, the score or a name. The project was called Human Pass until 27 Dec 2026, and the repository keeps that name.
 
-[Site](https://t3.zerobots.network) · [Docs](https://t3.zerobots.network/docs.html) · [Every claim and how to check it](https://t3.zerobots.network/proof.html)
+[Site](https://yesper.gmcrypto.work) · [Docs](https://yesper.gmcrypto.work/docs.html) · [Every claim and how to check it](https://yesper.gmcrypto.work/proof.html)
 
 <p align="center"><img src="docs/shots/yesper-cover.gif" width="800" alt="An agent asks if you are human. It learns yes or no."></p>
 
@@ -68,6 +68,6 @@ npm install && npm test                       # packages, bots, sign-up app
 
 ## Limits worth knowing
 
-A yes means ZeroBots' checks passed for a wallet someone controls. It doesn't say who they are, how old they are or that they're at the keyboard. Someone with several aged wallets could pass more than once. The rest is on the [proof page](https://t3.zerobots.network/proof.html).
+A yes means ZeroBots' checks passed for a wallet someone controls. It doesn't say who they are, how old they are or that they're at the keyboard. Someone with several aged wallets could pass more than once. The rest is on the [proof page](https://yesper.gmcrypto.work/proof.html).
 
 Security reports: contact@zerobots.network. Contract scaffold adapted from [Terminal-3/agent-vault-starter](https://github.com/Terminal-3/agent-vault-starter) (Apache-2.0).

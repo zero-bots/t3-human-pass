@@ -4,7 +4,7 @@ import { ERRORS } from "../packages/js/src/errors.js";
 import { chapters, renderDocs, llms } from "./docs.mjs";
 import { renderUses } from "./uses.mjs";
 
-export const NAME = "Yesper", SITE = "https://t3.zerobots.network", LOGO = "assets/yesper-icon.svg";
+export const NAME = "Yesper", SITE = "https://yesper.gmcrypto.work", LOGO = "assets/yesper-icon.svg";
 const root = new URL("../", import.meta.url), at = (p) => new URL(p, root), out = (p) => at("site/" + p);
 const PAGES = {
   index: [`${NAME} on Terminal 3`, "AI agents can ask if you're human. They learn yes or no, never your wallet, score or name."],
@@ -30,7 +30,8 @@ const page = (id, body, base = "") => {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; ${scripts}style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://t3app.zerobots.network https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="${desc}">
-<meta property="og:title" content="${full}">
+${id === "404" ? "" : `<link rel="canonical" href="${SITE}/${id === "index" ? "" : id + ".html"}">
+`}<meta property="og:title" content="${full}">
 <meta property="og:description" content="${desc}">
 <meta property="og:image" content="${SITE}/assets/${share}">
 <meta name="twitter:card" content="summary_large_image">
