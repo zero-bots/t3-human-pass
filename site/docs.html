@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Docs · Yesper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://t3app.zerobots.network; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Ask your first question in five minutes. Every example runs on the page.">
+<meta property="og:title" content="Docs · Yesper">
+<meta property="og:description" content="Ask your first question in five minutes. Every example runs on the page.">
+<meta property="og:image" content="https://t3.zerobots.network/assets/share-docs.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EDF1EA">
+<link rel="icon" href="assets/yesper-icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="base.css">
+</head>
+<body class="p-docs">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="in"><a class="brand" href="./"><img src="assets/yesper-icon.svg" alt="">Yesper</a><button id="menu" class="mini" aria-expanded="false" aria-controls="links">Menu</button><div id="links"><a href="wallet.html">My pass</a><a href="try.html">Try it</a><a href="uses.html">Uses</a><a href="docs.html" aria-current="page">Docs</a><a href="proof.html">Proof</a><a href="https://x.com/zero_bots">X</a><a href="https://t.me/zerobots_chat">Telegram</a><button class="mini" data-uv-button aria-pressed="false">UV light</button><button class="mini" data-theme-button>Night</button></div></div><canvas id="prog" aria-hidden="true"></canvas></nav>
+<main id="main">
+<div class="in docs"><aside><button id="find" class="find">Search <kbd>/</kbd></button><nav class="toc" aria-label="Chapters"><a href="#start">Start in five minutes</a><a href="#how">How it works</a><a href="#ask">Ask a question</a><a href="#visitor">Know them next time</a><a href="#receipts">Receipts</a><a href="#gate">Protect a page</a><a href="#badge">Add a button</a><a href="#limits">The person’s limits</a><a href="#long">Long jobs</a><a href="#group">Groups, pairs, later</a><a href="#tools">Claude, LangChain and others</a><a href="#bots">Door bots</a><a href="#bnb">Contracts on BNB Chain</a><a href="#live">Use the real contract</a><a href="#api">HTTP API</a><a href="#errors">Errors and fixes</a><a href="#privacy">Where the data goes</a><a href="#cannot">What it can’t do</a><a href="#self">Run your own</a><a href="#words">Words we use</a><a href="#versions">Versions</a></nav></aside><div class="chs"><header class="dhead"><h1>Docs</h1><p class="lead">Version 0.2. Examples marked Run work on this page, and you can edit them first.</p></header><section class="ch" id="start"><canvas class="chb" data-n="0" aria-hidden="true"></canvas><h2>Start in five minutes</h2><p>You ask one question: is a real human behind this account? You hear yes or no. Press Run and it happens on this page, with sample people.</p><div class="code smp"><div class="tabsx" role="group" aria-label="Language"><button data-lang="js">JavaScript</button><button data-lang="py">Python</button><button data-lang="http">HTTP</button></div><div class="cbtn"><button data-run="s1">Run</button><button data-cp>Copy</button></div><pre data-l="js" id="s1" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable example">import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const r = await pass.ask("ada", { place: "shop.example" });
+console.log(r.ok);
+console.log(r.answers);</pre><pre data-l="py" hidden>from yesper import Yesper
+ask = Yesper("http://127.0.0.1:8787").ask
+
+r = ask("ada", place="shop.example")
+print(r.ok)
+print(r.answers)</pre><pre data-l="http" hidden>curl -s $URL/v1/ask \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"ada","place":"shop.example"}'</pre><pre class="res" id="s1o" aria-live="polite" hidden></pre></div><p>There are four sample people. <b>ada</b> has a valid pass, <b>bo</b>’s ran out, <b>cy</b>’s was revoked and <b>dee</b> never had one. Change the name and run it again.</p><h3>On your machine</h3><p>The packages aren’t on npm or PyPI yet, so take them from the repository. You need Node 20 or newer.</p><div class="code"><button data-copy="s2">Copy</button><pre id="s2">git clone https://github.com/zero-bots/t3-human-pass
+cd t3-human-pass
+node packages/js/bin/cli.js agent "My first agent"
+node packages/js/bin/cli.js sandbox   # the HTTP API on port 8787</pre></div><p>In your own code, replace <code>"yesper"</code> with the path to <code>packages/js/src/index.js</code>.</p><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Start%20in%20five%20minutes">Something’s missing</a></p></section><section class="ch" id="how"><canvas class="chb" data-n="1" aria-hidden="true"></canvas><h2>How it works</h2><p>Four parties. Each one knows as little as it can.</p><canvas class="fig" data-fig="flow" role="img" aria-label="A person allows an issuer and an agent. The issuer writes a sealed pass. The agent asks the pass and hears yes."></canvas><ul><li><b>The person</b> allows an issuer to write a pass and an agent to ask about it.</li><li><b>The issuer</b>, ZeroBots, looks at the person’s wallet on BNB Chain and writes a score and dates.</li><li><b>The contract</b> on Terminal 3 keeps the pass in protected hardware and applies the person’s limits.</li><li><b>The agent</b> asks and hears true or false.</li></ul><h3>Who may call what</h3><p>Pick a square to read the rule.</p><div id="perm"></div><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20How%20it%20works">Something’s missing</a></p></section><section class="ch" id="ask"><canvas class="chb" data-n="2" aria-hidden="true"></canvas><h2>Ask a question</h2><p>Every answer includes <code>verified_human</code>. Add rules when you need more. <code>ok</code> is true only when all of them are.</p><div class="wide"><table><thead><tr><th>Option</th><th>Question</th><th>Allowed</th></tr></thead><tbody><tr><td>minScore</td><td>Is the score at least this?</td><td>50, 70, 90</td></tr><tr><td>hasPass</td><td>Do they hold a ZeroBots pass?</td><td>true, false</td></tr><tr><td>minDaysLeft</td><td>Will the pass last this long?</td><td>0 to 30</td></tr><tr><td>minAgeDays</td><td>Have they held a pass this long?</td><td>0 to 3650</td></tr><tr><td>source</td><td>Was this source used?</td><td>zerobots today</td></tr><tr><td>walletYear</td><td>Is the wallet over a year old?</td><td>true, false</td></tr></tbody></table></div><div class="code smp"><div class="tabsx" role="group" aria-label="Language"><button data-lang="js">JavaScript</button><button data-lang="py">Python</button><button data-lang="http">HTTP</button></div><div class="cbtn"><button data-run="s3">Run</button><button data-cp>Copy</button></div><pre data-l="js" id="s3" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable example">import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const r = await pass.ask("ada", {
+  place: "shop.example",
+  purpose: "member price",
+  minScore: 70,
+  minDaysLeft: 7,
+});
+console.log(r.ok, r.answers);</pre><pre data-l="py" hidden>from yesper import Yesper
+ask = Yesper("http://127.0.0.1:8787").ask
+
+r = ask("ada", place="shop.example", purpose="member price",
+        min_score=70, min_days_left=7)
+print(r.ok, r.answers)</pre><pre data-l="http" hidden>curl -s $URL/v1/ask \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"ada","place":"shop.example","purpose":"member price","rules":{"min_score":70,"min_days_left":7}}'</pre><pre class="res" id="s3o" aria-live="polite" hidden></pre></div><h3>Mix rules</h3><p>Use <code>when</code> with <code>all</code>, <code>any</code> and <code>not</code>. It can only use answers you asked for.</p><div class="code smp"><div class="tabsx" role="group" aria-label="Language"><button data-lang="js">JavaScript</button><button data-lang="py">Python</button><button data-lang="http">HTTP</button></div><div class="cbtn"><button data-run="s4">Run</button><button data-cp>Copy</button></div><pre data-l="js" id="s4" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable example">import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const r = await pass.ask("ada", {
+  minScore: 90,
+  minAgeDays: 2,
+  when: { any: ["min_score",
+                { all: ["verified_human", "min_age_days"] }] },
+});
+console.log(r.ok, r.answers);</pre><pre data-l="py" hidden>from yesper import Yesper
+ask = Yesper("http://127.0.0.1:8787").ask
+
+r = ask("ada", min_score=90, min_age_days=2,
+        when={"any": ["min_score",
+                      {"all": ["verified_human", "min_age_days"]}]})
+print(r.ok, r.answers)</pre><pre data-l="http" hidden>curl -s $URL/v1/ask \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"ada","rules":{"min_score":90,"min_age_days":2},"when":{"any":["min_score",{"all":["verified_human","min_age_days"]}]}}'</pre><pre class="res" id="s4o" aria-live="polite" hidden></pre></div><h3>A no is just a no</h3><p>You aren’t told whether a pass ran out, was revoked or never existed. If the person’s limits blocked the question, you get <code>refused</code> with a reason, and every answer is false.</p><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Ask%20a%20question">Something’s missing</a></p></section><section class="ch" id="visitor"><canvas class="chb" data-n="3" aria-hidden="true"></canvas><h2>Know them next time</h2><p>Set <code>visitor</code> and you get a code that stays the same for this person at your place. Another shop gets a different one, and the two can’t be matched.</p><canvas class="fig" data-fig="codes" role="img" aria-label="One person, two shops, two unrelated codes"></canvas><div class="code smp"><div class="tabsx" role="group" aria-label="Language"><button data-lang="js">JavaScript</button><button data-lang="py">Python</button><button data-lang="http">HTTP</button></div><div class="cbtn"><button data-run="s5">Run</button><button data-cp>Copy</button></div><pre data-l="js" id="s5" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable example">import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const a = await pass.ask("ada", { place: "a.example", visitor: true });
+const b = await pass.ask("ada", { place: "b.example", visitor: true });
+console.log(a.visitor);
+console.log(b.visitor);</pre><pre data-l="py" hidden>from yesper import Yesper
+ask = Yesper("http://127.0.0.1:8787").ask
+
+a = ask("ada", place="a.example", visitor=True)
+b = ask("ada", place="b.example", visitor=True)
+print(a.visitor)
+print(b.visitor)</pre><pre data-l="http" hidden>curl -s $URL/v1/ask \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"user":"ada","place":"a.example","visitor":true}'</pre><pre class="res" id="s5o" aria-live="polite" hidden></pre></div><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Know%20them%20next%20time">Something’s missing</a></p></section><section class="ch" id="receipts"><canvas class="chb" data-n="4" aria-hidden="true"></canvas><h2>Receipts</h2><p>Each answer comes with a signed receipt. It names the place, the question and the answer. It never names the person. It’s good for 10 minutes and only at that place.</p><div class="code smp"><div class="tabsx" role="group" aria-label="Language"><button data-lang="js">JavaScript</button><button data-lang="http">HTTP</button></div><div class="cbtn"><button data-run="s6">Run</button><button data-cp>Copy</button></div><pre data-l="js" id="s6" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable example">import { connect, verifyReceipt } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const r = await pass.ask("ada", { place: "shop.example" });
+const key = await pass.publicKey();
+
+const good = await verifyReceipt(r.receipt, key, { place: "shop.example" });
+console.log("here:", good.ok);
+
+try {
+  await verifyReceipt(r.receipt, key, { place: "other.example" });
+} catch (e) {
+  console.log("elsewhere:", e.message);
+}</pre><pre data-l="http" hidden>curl -s $URL/v1/receipts/verify \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"receipt":"eyJ…","place":"shop.example"}'</pre><pre class="res" id="s6o" aria-live="polite" hidden></pre></div><p>Need a common format? <code>toSdJwt</code> turns the answers into an SD-JWT, where each answer stays hidden until its holder shows it.</p><p><b>On Terminal 3</b> the receipt’s digest is written into the transaction, so it can be checked against the network. The signature shown here comes from the sandbox. Signing inside the contract needs Terminal 3’s approval, which we haven’t asked for yet.</p><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Receipts">Something’s missing</a></p></section><section class="ch" id="gate"><canvas class="chb" data-n="5" aria-hidden="true"></canvas><h2>Protect a page</h2><p>Put the gate in front of a route. It sends a one-time number, the agent answers with a receipt, and the gate checks it. Your shop never contacts us and never learns who came.</p><canvas class="fig" data-fig="gate" role="img" aria-label="A visitor without a receipt is turned back. A visitor with one goes through."></canvas><div class="code smp"><div class="cbtn"><button data-cp>Copy</button></div><pre data-l="js">// Hono
+import { hono } from "yesper/gate";
+
+app.use("/member/*", hono({
+  place: "shop.example",
+  publicKey,                       // GET /v1/public-key
+  secret: process.env.GATE_SECRET, // 16+ random characters
+}));
+
+// Express: import { express } from "yesper/gate"
+// Next.js: export const GET = next({ ... }, handler)</pre></div><h3>Free tries, then pay</h3><p><code>trial: 3</code> gives each person three free uses, however many agents they run. Add <code>price</code> and agents without a pass get x402 payment terms instead. You supply the <code>paid</code> function that checks a payment.</p><div class="code smp"><div class="cbtn"><button data-cp>Copy</button></div><pre data-l="js">hono({
+  place, publicKey, secret,
+  trial: 3,
+  price: { scheme: "exact", network: "base", maxAmountRequired: "10000", /* … */ },
+  paid: async (request) =&gt; checkPayment(request),
+})</pre></div><h3>The agent’s side</h3><div class="code smp"><div class="cbtn"><button data-cp>Copy</button></div><pre data-l="js">import { fetchAsHuman } from "yesper/gate";
+const page = await fetchAsHuman("https://shop.example/member/lamp", { pass, user });</pre></div><p>Free tries are counted in memory. Pass your own <code>used</code> store if you run more than one server.</p><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Protect%20a%20page">Something’s missing</a></p></section><section class="ch" id="badge"><canvas class="chb" data-n="6" aria-hidden="true"></canvas><h2>Add a button</h2><p>One tag for any form. It fires an event with the answer. Without a real connection it runs in practice mode and says so.</p><div class="code smp"><div class="cbtn"><button data-cp>Copy</button></div><pre data-l="js">&lt;script type="module" src="badge.js"&gt;&lt;/script&gt;
+&lt;yesper-badge place="shop.example"&gt;&lt;/yesper-badge&gt;
+&lt;script&gt;
+  addEventListener("yesper", (e) =&gt; { sendButton.disabled = !e.detail.ok; });
+&lt;/script&gt;</pre></div><p>Anything decided in the browser can be faked by its owner. Check the receipt on your server before it matters.</p><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Add%20a%20button">Something’s missing</a></p></section><section class="ch" id="limits"><canvas class="chb" data-n="7" aria-hidden="true"></canvas><h2>The person’s limits</h2><p>People decide how each agent may ask. Agents they never limited get 10 questions a day for 30 days.</p><canvas class="fig" data-fig="limits" role="img" aria-label="Questions arrive one by one. After the daily limit they stop at the line."></canvas><ul><li><b>Time</b>: 1 to 30 days, certain hours, or one single question</li><li><b>Amount</b>: 1 to 1,000 questions a day</li><li><b>Places</b>: up to 20 shops it may ask for</li><li><b>Pause, remove, stop all</b>: work from the next question on</li><li><b>Works for</b>: a helper stops when the agent above it stops</li></ul><div class="code smp"><div class="cbtn"><button data-run="s11">Run</button><button data-cp>Copy</button></div><pre data-l="js" id="s11" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable example">import { connect, ruleWords, limitFromWords } from "yesper";
+const pass = await connect({ sandbox: true });
+const now = Date.now() / 1000;
+
+// Plain words in, plain words out
+const rule = limitFromWords("ask 3 times a day for a week, for shop.example");
+console.log(rule);
+
+const q = await pass.request("ada", { purpose: "member price", ...rule });
+console.log(q.review);
+const saved = await pass.call("POST", "/v1/me/ada", { answer_request: q.id, allow: true });
+console.log(ruleWords(Object.values(saved.agents)[0], now));
+
+console.log((await pass.ask("ada", { place: "other.example" })).refused);</pre><pre class="res" id="s11o" aria-live="polite" hidden></pre></div><p>Try the same from the person’s side in the <a href="wallet.html">practice pass</a>.</p><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20The%20person%E2%80%99s%20limits">Something’s missing</a></p></section><section class="ch" id="long"><canvas class="chb" data-n="8" aria-hidden="true"></canvas><h2>Long jobs</h2><p>A job that runs for hours should ask again on the way. <code>keepAsking</code> gives you a signal that aborts when the answer turns to no.</p><div class="code smp"><div class="cbtn"><button data-run="s12">Run</button><button data-cp>Copy</button></div><pre data-l="js" id="s12" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable example">import { connect, keepAsking } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const job = await keepAsking(() =&gt; pass.ask("ada"), { everyMs: 300 });
+job.signal.addEventListener("abort", () =&gt; console.log("job stopped"));
+
+await new Promise((r) =&gt; setTimeout(r, 700));
+console.log("still running:", !job.signal.aborted);
+await pass.call("POST", "/v1/me/ada", { revoke: true });
+console.log("pass revoked");
+await new Promise((r) =&gt; setTimeout(r, 500));</pre><pre class="res" id="s12o" aria-live="polite" hidden></pre></div><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Long%20jobs">Something’s missing</a></p></section><section class="ch" id="group"><canvas class="chb" data-n="9" aria-hidden="true"></canvas><h2>Groups, pairs, later</h2><p>Three ways to ask that give away even less.</p><div class="code smp"><div class="cbtn"><button data-run="s13">Run</button><button data-cp>Copy</button></div><pre data-l="js" id="s13" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable example">import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+// Both or nothing
+console.log(await pass.call("POST", "/v1/mutual", { a: "ada", b: "bo" }));
+
+// Only a count, five people or more
+const users = ["ada", "bo", "cy", "dee", "someone"];
+console.log(await pass.call("POST", "/v1/ask-group", { users }));
+
+// Fixed now, readable later
+const open_at = Math.floor(Date.now() / 1000) + 2;
+const s = await pass.call("POST", "/v1/sealed", { user: "ada", open_at });
+console.log(await pass.call("GET", "/v1/sealed/" + s.id));
+await new Promise((r) =&gt; setTimeout(r, 2500));
+console.log(await pass.call("GET", "/v1/sealed/" + s.id));</pre><pre class="res" id="s13o" aria-live="polite" hidden></pre></div><p>These run in the sandbox server. They aren’t part of the contract.</p><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Groups%2C%20pairs%2C%20later">Something’s missing</a></p></section><section class="ch" id="tools"><canvas class="chb" data-n="10" aria-hidden="true"></canvas><h2>Claude, LangChain and others</h2><h3>MCP</h3><p>Claude and other MCP clients can ask directly.</p><div class="code smp"><div class="cbtn"><button data-cp>Copy</button></div><pre data-l="js">{
+  "mcpServers": {
+    "yesper": {
+      "command": "node",
+      "args": ["/path/to/t3-human-pass/packages/js/bin/cli.js", "mcp"]
+    }
+  }
+}</pre></div><h3>Python frameworks</h3><div class="code smp"><div class="cbtn"><button data-cp>Copy</button></div><pre data-l="py">from langchain_core.tools import tool
+from yesper import Yesper
+
+client = Yesper("http://127.0.0.1:8787")
+
+@tool
+def ask_human(user: str, place: str = "") -&gt; str:
+    """Ask if a real human stands behind an account."""
+    return "yes" if client.ask(user, place=place) else "no"</pre></div><p>There are files for LangChain, CrewAI and AutoGen in <a href="https://github.com/zero-bots/t3-human-pass">packages/python/examples</a>. We ran the LangChain and AutoGen ones. The CrewAI one hasn’t been run yet.</p><h3>n8n and Zapier</h3><p>Import <code>integrations/n8n-ask-human.json</code>, or add a web request step that posts to <code>/v1/ask</code>. We haven’t tried the n8n file in a live n8n.</p><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Claude%2C%20LangChain%20and%20others">Something’s missing</a></p></section><section class="ch" id="bots"><canvas class="chb" data-n="11" aria-hidden="true"></canvas><h2>Door bots</h2><p>Someone asks to join, the bot sends one question, and a receipt opens the door. No wallet, no photo, no phone number.</p><div class="code"><button data-copy="s16">Copy</button><pre id="s16"># Telegram: make the bot an admin and turn on join requests
+TELEGRAM_BOT_TOKEN=… YESPER_URL=http://127.0.0.1:8787 \
+  node packages/bots/telegram.mjs
+
+# Discord: /human gives a role for 30 days
+DISCORD_BOT_TOKEN=… DISCORD_PUBLIC_KEY=… DISCORD_ROLE_ID=… YESPER_URL=… \
+  node packages/bots/discord.mjs</pre></div><p>Both are tested against stand-ins. Neither has guarded a real group yet.</p><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Door%20bots">Something’s missing</a></p></section><section class="ch" id="bnb"><canvas class="chb" data-n="12" aria-hidden="true"></canvas><h2>Contracts on BNB Chain</h2><p><code>HumanGate</code> lets a contract require a human. It checks a signed answer that works for one contract, one wallet and one use, and returns the visitor code.</p><div class="code smp"><div class="cbtn"><button data-cp>Copy</button></div><pre data-l="js">function claim(HumanGate.Answer calldata a, bytes calldata sig) external {
+    (bytes32 visitor, ) = gate.use(a, sig, msg.sender);
+    require(!claimed[visitor], "already claimed");
+    claimed[visitor] = true;
+    // …
+}</pre></div><p>Written and tested locally. It isn’t deployed or audited, so don’t put money behind it.</p><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Contracts%20on%20BNB%20Chain">Something’s missing</a></p></section><section class="ch" id="live"><canvas class="chb" data-n="13" aria-hidden="true"></canvas><h2>Use the real contract</h2><p>Same code, one change. You need a Terminal 3 agent key and a person who allowed your agent to call <code>check</code>.</p><div class="code smp"><div class="cbtn"><button data-cp>Copy</button></div><pre data-l="js">const pass = await connect({
+  t3n: {
+    apiKey: process.env.T3N_AGENT_API_KEY,
+    contractId: "z:52928ef6…:pass",
+    env: "testnet",
+  },
+});
+const r = await pass.ask(personDid, { minScore: 70 });</pre></div><p>The contract on testnet is version 0.1. It takes <code>minScore</code> and <code>hasPass</code>. Anything else throws an error that says so, until 0.2 is deployed.</p><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Use%20the%20real%20contract">Something’s missing</a></p></section><section class="ch" id="api"><canvas class="chb" data-n="14" aria-hidden="true"></canvas><h2>HTTP API</h2><p>Pick a call, change it, send it. It runs against a sandbox inside this page. Your key was made when the page opened.</p><div id="apit" class="pane"></div><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20HTTP%20API">Something’s missing</a></p></section><section class="ch" id="errors"><canvas class="chb" data-n="15" aria-hidden="true"></canvas><h2>Errors and fixes</h2><p>Every error has a code, a reason and a fix. <code>refused</code> on an answer uses the same codes.</p><div class="wide"><table><thead><tr><th>Code</th><th>Why</th><th>What to do</th></tr></thead><tbody><tr id="e-bad_input"><td><code>bad_input</code></td><td>The question has a field that is missing, unknown or out of range.</td><td>Read the detail after the colon. Score levels are 50, 70 and 90 only.</td></tr><tr id="e-no_calling_user"><td><code>no_calling_user</code></td><td>The call didn't say which person it is about.</td><td>Send the person's DID as pii_did, or user in this package.</td></tr><tr id="e-owner_only"><td><code>owner_only</code></td><td>An agent tried something only the person can do.</td><td>Limits, the log and deletion belong to the person. Ask them to do it.</td></tr><tr id="e-not_issuer"><td><code>not_issuer</code></td><td>Someone other than the issuer tried to write a pass.</td><td>Only the issuer service can issue or revoke.</td></tr><tr id="e-not_delegated"><td><code>not_delegated</code></td><td>The issuer acted without a person's permission.</td><td>The person must allow the issuer first.</td></tr><tr id="e-issuer_not_configured"><td><code>issuer_not_configured</code></td><td>The contract has no issuer yet.</td><td>The tenant sets config.issuer once after deploying.</td></tr><tr id="e-too_many_agents"><td><code>too_many_agents</code></td><td>The person already has 10 active agents.</td><td>They need to remove one first.</td></tr><tr id="e-stopped"><td><code>stopped</code></td><td>The person stopped all agents.</td><td>Wait. Only they can resume.</td></tr><tr id="e-paused"><td><code>paused</code></td><td>The person paused this agent.</td><td>Wait, or ask them to resume it.</td></tr><tr id="e-permission_ended"><td><code>permission_ended</code></td><td>The permission ran out, was used up, or was removed.</td><td>Ask the person for a new one.</td></tr><tr id="e-daily_limit"><td><code>daily_limit</code></td><td>The agent used all its questions for today.</td><td>Try again after midnight UTC, and reuse a receipt while it's valid.</td></tr><tr id="e-outside_hours"><td><code>outside_hours</code></td><td>The person only allows questions at certain hours.</td><td>Try again inside those hours (UTC).</td></tr><tr id="e-place_not_allowed"><td><code>place_not_allowed</code></td><td>The person didn't allow questions for this place.</td><td>Send the exact place they allowed, or ask them to add it.</td></tr><tr id="e-score_probing"><td><code>score_probing</code></td><td>A second score level was asked on the same day.</td><td>Pick one level and keep to it.</td></tr><tr id="e-parent_ended"><td><code>parent_ended</code></td><td>The agent this one works for has lost its permission.</td><td>Fix the parent agent first.</td></tr><tr id="e-parent_paused"><td><code>parent_paused</code></td><td>The agent this one works for is paused.</td><td>Resume the parent agent first.</td></tr><tr id="e-parent_removed"><td><code>parent_removed</code></td><td>The agent this one works for no longer exists.</td><td>Ask the person to set the parent again.</td></tr><tr id="e-bad_key"><td><code>bad_key</code></td><td>The API key is missing or unknown.</td><td>Create a sandbox key with POST /v1/keys.</td></tr><tr id="e-rate_limited"><td><code>rate_limited</code></td><td>Too many calls in a short time.</td><td>Wait a minute, then slow down.</td></tr><tr id="e-not_found"><td><code>not_found</code></td><td>Nothing exists at that address.</td><td>Check the path and the ID.</td></tr><tr id="e-group_too_small"><td><code>group_too_small</code></td><td>A group question needs at least 5 people.</td><td>Smaller groups would point at one person.</td></tr><tr id="e-bad_receipt"><td><code>bad_receipt</code></td><td>The receipt was changed, is out of date, or is for another place.</td><td>Ask again and send the new receipt within 10 minutes.</td></tr></tbody></table></div><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Errors%20and%20fixes">Something’s missing</a></p></section><section class="ch" id="privacy"><canvas class="chb" data-n="16" aria-hidden="true"></canvas><h2>Where the data goes</h2><p>Follow each piece from the person to where it stops.</p><canvas class="fig tall" data-fig="data" role="img" aria-label="Wallet stops at the issuer. Score stops in the contract. Only yes or no reaches the agent."></canvas><div class="wide"><table><thead><tr><th>Data</th><th>Who sees it</th><th>Kept for</th></tr></thead><tbody><tr><td>Email and name</td><td>Terminal 3, through our server</td><td>We don’t keep it</td></tr><tr><td>Wallet</td><td>Our server, during sign-up</td><td>Only a scrambled code, to stop double sign-ups</td></tr><tr><td>Score and dates</td><td>The contract</td><td>Until the person deletes it, or a new pass replaces it. After 30 days it only answers no</td></tr><tr><td>Limits and log</td><td>The person</td><td>The last 50 questions</td></tr><tr><td>Yes or no</td><td>The agent and the shop</td><td>Up to them</td></tr></tbody></table></div><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Where%20the%20data%20goes">Something’s missing</a></p></section><section class="ch" id="cannot"><canvas class="chb" data-n="17" aria-hidden="true"></canvas><h2>What it can’t do</h2><ul><li>It can’t tell you who someone is, how old they are or where they live.</li><li>It can’t prove the person is at the keyboard right now. A pass can be lent.</li><li>It’s only as good as ZeroBots’ checks of a wallet. Someone with several aged wallets could pass more than once.</li><li>Today we hold the key of each Terminal 3 account we create.</li><li>It relies on Terminal 3’s hardware being sound.</li><li>Every new account needs credits, so sign-up is paused.</li></ul><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20What%20it%20can%E2%80%99t%20do">Something’s missing</a></p></section><section class="ch" id="self"><canvas class="chb" data-n="18" aria-hidden="true"></canvas><h2>Run your own</h2><p>Build the contract, publish it under your own Terminal 3 tenant, and choose your own issuer.</p><div class="code"><button data-copy="s19">Copy</button><pre id="s19">rustup target add wasm32-wasip2
+cd contract
+cargo test
+cargo build --release --target wasm32-wasip2
+sha256sum target/wasm32-wasip2/release/human_pass.wasm</pre></div><p>Create four private maps first: <code>pass</code>, <code>policy</code>, <code>log</code> and <code>config</code>. Then set <code>config.issuer</code> to your issuer’s DID. If you change it later, the new one waits 48 hours before it can write.</p><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Run%20your%20own">Something’s missing</a></p></section><section class="ch" id="words"><canvas class="chb" data-n="19" aria-hidden="true"></canvas><h2>Words we use</h2><dl><dt>Pass</dt><dd>A sealed record that says a human was checked. Lasts up to 30 days.</dd><dt>Issuer</dt><dd>Whoever checks people and writes passes. Here, ZeroBots.</dd><dt>Agent</dt><dd>A program that acts for someone.</dd><dt>Place</dt><dd>The shop, site or group an answer is for.</dd><dt>Receipt</dt><dd>A signed copy of one answer.</dd><dt>Visitor code</dt><dd>What one place uses to know the same person again.</dd><dt>DID</dt><dd>An account ID on Terminal 3.</dd><dt>TEE</dt><dd>Protected hardware that hides what runs inside, even from the machine’s owner.</dd><dt>Credits</dt><dd>What Terminal 3 charges for calls.</dd><dt>Sandbox</dt><dd>Our practice version with sample people.</dd></dl><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Words%20we%20use">Something’s missing</a></p></section><section class="ch" id="versions"><canvas class="chb" data-n="20" aria-hidden="true"></canvas><h2>Versions</h2><p>These docs describe version 0.2.</p><h3>0.2, 27 Dec 2026, not deployed</h3><ul><li>Limits per agent, stop all, helpers under agents</li><li>A question log the person can read, each line tied to the last</li><li>Receipts, codes per shop, purpose and place in every question</li><li>Fixed score levels and a block on guessing</li><li>A new issuer key waits 48 hours</li></ul><h3>0.1, 22 Dec 2026, on testnet</h3><ul><li>issue, check, revoke, forget</li></ul><p class="fb">Was this clear? <button class="mini" data-fb="yes">Yes</button> <a class="mini" href="mailto:contact@zerobots.network?subject=Docs%3A%20Versions">Something’s missing</a></p></section></div></div>
+<dialog id="sd"><label class="field">Search the docs<input id="sq" type="search" autocomplete="off"></label><div id="sr"></div></dialog>
+</main>
+<footer><div class="in foot"><div><a class="brand" href="./"><img src="assets/yesper-icon.svg" alt="">Yesper</a><p>A ZeroBots project on Terminal 3. The contract is adapted from Terminal-3/agent-vault-starter (Apache-2.0).</p></div>
+<div><a href="wallet.html">My pass</a><a href="try.html">Try it</a><a href="uses.html">Uses</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a></div>
+<div><a href="verify.html">Check a receipt</a><a href="press.html">Press and brand</a><a href="https://t3app.zerobots.network">Sign-up page</a><a href="https://github.com/zero-bots/t3-human-pass">GitHub</a></div>
+<div><a href="https://x.com/zero_bots">X</a><a href="https://t.me/zerobots_chat">Telegram</a><a href="https://zerobots.network">ZeroBots</a><a href="mailto:contact@zerobots.network">contact@zerobots.network</a></div></div></footer>
+<div class="ink" aria-hidden="true"><i>yes or no and nothing else</i></div>
+<script type="module" src="ui.js"></script>
+<script type="module" src="docs.js"></script>
+</body>
+</html>

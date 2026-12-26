@@ -1,0 +1,6 @@
+import { USES } from "./uses-data.js";
+const list = Object.entries(USES), count = list.reduce((n, [, l]) => n + l.length, 0);
+export const renderUses = () => `<section class="top in"><h1>One question, ${count} doors</h1><p class="lead">Pick a place. Send three visitors through it and watch what each one gets. The shops are examples, and the answers come from the practice engine.</p></section>
+<section class="in uses"><div class="stagew"><canvas id="door" role="img" aria-label="Visitors walk up to a door. The ones with a human behind them go through."></canvas><div class="ucap"><h2 class="h" id="ut"></h2><p class="plain" id="uq"></p><div class="row" id="uv"></div><p class="say" id="ur" role="status"></p><button class="k small" id="uc">Copy the code for this</button><pre class="out" id="ucode" hidden></pre></div></div>
+<div>${list.map(([g, l]) => `<h2 class="h ug">${g}</h2><div class="ulist">${l.map((u) => `<button class="u" data-u="${u[0]}">${u[0]}</button>`).join("")}</div>`).join("")}</div></section>
+<section class="band lil"><div class="in two"><h2>What a yes doesn’t mean</h2><p class="lead">It means a human stands behind the account. It doesn’t say they’re honest, old enough, able to pay or allowed to do this in your country. Keep your other checks.</p></div></section>`;

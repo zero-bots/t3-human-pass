@@ -1,7 +1,7 @@
 // The sandbox as a plain web API: `handler(request) -> response`, so it runs in Node, Hono, Next.js or a worker.
 // Everything here is practice data. It never calls Terminal 3.
 import { Engine, DAY } from "./engine.js";
-import { ERRORS, HumanPassError } from "./errors.js";
+import { ERRORS, YesperError } from "./errors.js";
 import { newKeys, signReceipt, verifyReceipt, toSdJwt } from "./receipt.js";
 import { sha256 } from "./sha256.js";
 import { reviewRequest } from "./people.js";
@@ -27,7 +27,7 @@ export function seed(engine, now) {
 export async function createGateway({ clock = () => Math.floor(Date.now() / 1000), webhooks = false, send = fetch, perMinute = 120, maxKeys = 5000 } = {}) {
   const engine = seed(new Engine(), clock()), keys = await newKeys(), started = clock();
   const apps = new Map(), requests = new Map(), sealed = new Map(), hits = new Map();
-  const fail = (code, detail) => { throw new HumanPassError(code, detail); };
+  const fail = (code, detail) => { throw new YesperError(code, detail); };
   const person = (id) => (Object.hasOwn(SAMPLES, id) ? id : fail("not_found", `No sample person called ${String(id).slice(0, 40)}.`));
   const slow = (k, max) => { const m = Math.floor(clock() / 60), h = hits.get(k); if (h?.m === m) { if (++h.n > max) fail("rate_limited"); } else { if (hits.size > 20000) hits.clear(); hits.set(k, { m, n: 1 }); } };
   const appOf = (req) => { const a = apps.get((req.headers.get("authorization") || "").replace(/^Bearer /, "")); if (!a) fail("bad_key"); slow(a.id, perMinute); return a; };
@@ -36,7 +36,7 @@ export async function createGateway({ clock = () => Math.floor(Date.now() / 1000
     if (!webhooks) return;
     for (const a of apps.values()) if (a.hook && a.people.has(user)) {
       const body = JSON.stringify({ type, at: clock(), visitor: sha256(`event|${a.id}|${user}`).slice(0, 24) });
-      send(a.hook, { method: "POST", headers: { "content-type": "application/json", "human-pass-signature": sha256(`${a.secret}|${body}`) }, body }).catch(() => { a.failed++; });
+      send(a.hook, { method: "POST", headers: { "content-type": "application/json", "yesper-signature": sha256(`${a.secret}|${body}`) }, body }).catch(() => { a.failed++; });
     }
   }
   async function ask(app, b) {
@@ -92,7 +92,7 @@ export async function createGateway({ clock = () => Math.floor(Date.now() / 1000
       return { agent: a.id, asked: a.asked, yes: a.yes, refused: a.refused, engine_ms_p95: ms.length ? +ms[Math.floor(ms.length * .95)].toFixed(2) : null, webhook_failures: a.failed };
     },
     "PUT /v1/webhook": async (b, req) => {
-      const a = appOf(req); if (!webhooks) fail("bad_input", "Webhooks only run in your own sandbox (human-pass sandbox).");
+      const a = appOf(req); if (!webhooks) fail("bad_input", "Webhooks only run in your own sandbox (yesper sandbox).");
       if (b.url && !/^https?:\/\//.test(b.url)) fail("bad_input", "url must start with http."); a.hook = b.url || null; return { url: a.hook };
     },
     // What an outsider can learn about an agent. Never who, only whether.
@@ -115,7 +115,7 @@ export async function createGateway({ clock = () => Math.floor(Date.now() / 1000
     },
   };
 
-  const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type", "access-control-allow-methods": "GET, POST, PUT", "cache-control": "no-store", "human-pass-mode": "sandbox" };
+  const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type", "access-control-allow-methods": "GET, POST, PUT", "cache-control": "no-store", "yesper-mode": "sandbox" };
   return async function handler(req) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     try {

@@ -24,10 +24,10 @@ export const ERRORS = {
   bad_receipt: ["The receipt was changed, is out of date, or is for another place.", "Ask again and send the new receipt within 10 minutes."],
 };
 
-export class HumanPassError extends Error {
+export class YesperError extends Error {
   constructor(code, detail) {
     const [why = "Something went wrong.", fix = "Try again."] = ERRORS[code] || [];
     super(`${code}: ${detail || why} ${fix}`);
-    this.name = "HumanPassError"; this.code = code; this.fix = fix;
+    this.name = "YesperError"; this.code = code; this.fix = fix;
   }
 }

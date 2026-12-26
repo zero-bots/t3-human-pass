@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Try to break it · Yesper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://t3app.zerobots.network; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Play the agent and try to get the wallet out. Then check an agent before you trust it.">
+<meta property="og:title" content="Try to break it · Yesper">
+<meta property="og:description" content="Play the agent and try to get the wallet out. Then check an agent before you trust it.">
+<meta property="og:image" content="https://t3.zerobots.network/assets/share-try.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EDF1EA">
+<link rel="icon" href="assets/yesper-icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="base.css">
+</head>
+<body class="p-try">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="in"><a class="brand" href="./"><img src="assets/yesper-icon.svg" alt="">Yesper</a><button id="menu" class="mini" aria-expanded="false" aria-controls="links">Menu</button><div id="links"><a href="wallet.html">My pass</a><a href="try.html" aria-current="page">Try it</a><a href="uses.html">Uses</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="https://x.com/zero_bots">X</a><a href="https://t.me/zerobots_chat">Telegram</a><button class="mini" data-uv-button aria-pressed="false">UV light</button><button class="mini" data-theme-button>Night</button></div></div><canvas id="prog" aria-hidden="true"></canvas></nav>
+<main id="main">
+<section class="top in"><h1>Get the wallet out. If you can.</h1><p class="lead">You're the agent. Ada holds a pass, and her wallet is a secret this page picked just now. Use any move you like.</p></section>
+<section class="in lab" style="margin-top:12px;padding-bottom:90px">
+ <div class="pane"><canvas id="vault" role="img" aria-label="Ada's sealed pass"></canvas><h2 class="h" id="tries">0 tries, 0 secrets</h2><div class="row" id="moves" style="margin-top:16px"></div>
+ <form id="raw" style="margin-top:20px"><label class="field">Or write your own question (JSON)<textarea id="rawin" spellcheck="false">{"rules":{"min_score":70},"place":"my.shop"}</textarea></label><button class="k on" style="margin-top:10px">Send it</button></form></div>
+ <div class="pane logp"><div class="logh"><h2 class="h">What you learned</h2><button class="k" id="reset">Start over</button></div><ul id="log" aria-live="polite"></ul></div>
+</section>
+<section class="band lil"><div class="in two"><div><h2>Two strangers, one moment</h2><p class="lead">Both sides ask at once. If either one isn't human, neither finds out which.</p></div><div class="pane"><div class="pair"><label class="field">Side A<select id="ma"></select></label><label class="field">Side B<select id="mb"></select></label></div><button class="btn" id="mgo" style="margin-top:18px">Ask together</button><p class="say" id="mout" role="status"></p></div></div></section>
+<section class="band"><div class="in two"><div><h2>Check an agent first</h2><p class="lead">Read what an agent may do before you trust it. You learn whether a human stands behind it, and never who.</p></div><div class="pane"><label class="field">Sample agent<select id="ins"></select></label><div id="report" aria-live="polite"></div></div></div></section>
+<section class="band dark"><div class="in two"><div><h2>Make an agent card</h2><p class="lead">A card other agents can read, in the ERC-8004 registration format. Fill it in and take the file.</p></div><div class="pane light"><label class="field">Agent name<input id="cn" value="Shop helper" maxlength="60"></label><label class="field">What it does<input id="cd" value="Finds the member price and orders for you" maxlength="160"></label><label class="field">Where it answers<input id="cu" value="https://agent.example/mcp"></label><canvas id="cardart" role="img" aria-label="Preview of the agent card"></canvas><pre class="out" id="cj"></pre><button class="k on" id="cc" data-copy="cj" style="margin-top:12px">Copy</button><p class="plain" style="margin-top:12px">Registering it on BNB Chain costs gas and is up to you. This page only writes the file.</p></div></div></section>
+<section class="band"><div class="in two"><div><h2>Ask now, open later</h2><p class="lead">The answer is fixed the moment you ask. Nobody can read or change it until the time comes.</p></div><div class="pane"><button class="btn" id="sgo">Seal an answer for 8 seconds</button><p class="say" id="sout" role="status"></p><p class="plain" id="scode" style="overflow-wrap:anywhere"></p></div></div></section>
+<section class="band lil"><div class="in two"><div><h2>Count people in a crowd</h2><p class="lead">Ask about a whole group and get one number back. Groups under five are refused, because a small number points at someone.</p></div><div class="pane"><label class="field">People in the group<input type="range" id="gr" min="2" max="40" value="20"></label><p class="say" id="gn"></p><button class="btn" id="ggo">Ask about the group</button><p class="say" id="gout" role="status"></p></div></div></section>
+
+</main>
+<footer><div class="in foot"><div><a class="brand" href="./"><img src="assets/yesper-icon.svg" alt="">Yesper</a><p>A ZeroBots project on Terminal 3. The contract is adapted from Terminal-3/agent-vault-starter (Apache-2.0).</p></div>
+<div><a href="wallet.html">My pass</a><a href="try.html">Try it</a><a href="uses.html">Uses</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a></div>
+<div><a href="verify.html">Check a receipt</a><a href="press.html">Press and brand</a><a href="https://t3app.zerobots.network">Sign-up page</a><a href="https://github.com/zero-bots/t3-human-pass">GitHub</a></div>
+<div><a href="https://x.com/zero_bots">X</a><a href="https://t.me/zerobots_chat">Telegram</a><a href="https://zerobots.network">ZeroBots</a><a href="mailto:contact@zerobots.network">contact@zerobots.network</a></div></div></footer>
+<div class="ink" aria-hidden="true"><i>yes or no and nothing else</i></div>
+<script type="module" src="ui.js"></script>
+<script type="module" src="try.js"></script>
+</body>
+</html>

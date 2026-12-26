@@ -4,7 +4,7 @@ import { connect } from "../src/index.js";
 import { createGateway, SAMPLES } from "../src/gateway.js";
 
 const [cmd = "help", ...rest] = process.argv.slice(2), flag = (n, d) => { const i = rest.indexOf("--" + n); return i < 0 ? d : rest[i + 1]?.startsWith("--") || rest[i + 1] === undefined ? true : rest[i + 1]; };
-const env = process.env, options = env.T3N_AGENT_API_KEY && env.T3N_CONTRACT_ID && !rest.includes("--sandbox") ? { t3n: { apiKey: env.T3N_AGENT_API_KEY, contractId: env.T3N_CONTRACT_ID, env: env.T3N_ENV } } : env.HUMAN_PASS_URL ? { url: env.HUMAN_PASS_URL, key: env.HUMAN_PASS_KEY } : { sandbox: true };
+const env = process.env, options = env.T3N_AGENT_API_KEY && env.T3N_CONTRACT_ID && !rest.includes("--sandbox") ? { t3n: { apiKey: env.T3N_AGENT_API_KEY, contractId: env.T3N_CONTRACT_ID, env: env.T3N_ENV } } : env.YESPER_URL ? { url: env.YESPER_URL, key: env.YESPER_KEY } : { sandbox: true };
 const mode = options.t3n ? "Terminal 3" : options.url ? options.url : "sandbox, sample people";
 
 const commands = {
@@ -17,7 +17,7 @@ const commands = {
     }).listen(port, "127.0.0.1", () => console.log(`Sandbox on http://127.0.0.1:${port}\nSample people: ${Object.entries(SAMPLES).map(([k, v]) => `${k} (${v})`).join(", ")}`));
   },
   async ask() {
-    const user = rest[0]; if (!user || user.startsWith("--")) return console.log("Usage: human-pass ask <person> [--score 70] [--place shop.example] [--purpose text]");
+    const user = rest[0]; if (!user || user.startsWith("--")) return console.log("Usage: yesper ask <person> [--score 70] [--place shop.example] [--purpose text]");
     const p = await connect(options), r = await p.ask(user, { minScore: flag("score") ? +flag("score") : undefined, place: flag("place", ""), purpose: flag("purpose", "") });
     console.log(r.ok ? "YES" : "NO", r.refused ? `(refused: ${r.refused})` : "", `\n${JSON.stringify(r.answers)}\nSource: ${mode}`); process.exitCode = r.ok ? 0 : 1;
   },
@@ -41,7 +41,7 @@ const commands = {
     try { const p = await connect(options); if (options.t3n) say(true, "Terminal 3 answered", ""); else { const r = await p.ask("ada"); say(r.ok, "A sample question gets a yes", "Restart the sandbox."); } } catch (e) { say(false, "Connection", e.message); }
   },
   async mcp() { const { serveMcp } = await import("../src/mcp.js"); await serveMcp(options); },
-  async help() { console.log("human-pass <command>\n\n  agent [name]   create a sample agent, get permission and ask, in one go\n  ask <person>   ask one question\n  sandbox        run the practice API on your machine (--port 8787)\n  mcp            serve the question to Claude and other MCP clients\n  doctor         check your setup"); },
+  async help() { console.log("yesper <command>\n\n  agent [name]   create a sample agent, get permission and ask, in one go\n  ask <person>   ask one question\n  sandbox        run the practice API on your machine (--port 8787)\n  mcp            serve the question to Claude and other MCP clients\n  doctor         check your setup"); },
 };
 const relay = (p, u, o, key) => p.call(o.method, new URL(u).pathname, o.body ? JSON.parse(o.body) : undefined, key).then((j) => Response.json(j));
 (commands[cmd] || commands.help)().catch((e) => { console.error(e.message); process.exitCode = 1; });

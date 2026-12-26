@@ -13,7 +13,7 @@ export async function serveMcp(options = {}, input = process.stdin, output = pro
     if (!line.trim()) continue;
     let m; try { m = JSON.parse(line); } catch { reply(null, { error: { code: -32700, message: "Not JSON" } }); continue; }
     if (m.id === undefined) continue;
-    if (m.method === "initialize") reply(m.id, { result: { protocolVersion: m.params?.protocolVersion || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "human-pass", version: "0.2.0" } } });
+    if (m.method === "initialize") reply(m.id, { result: { protocolVersion: m.params?.protocolVersion || "2025-06-18", capabilities: { tools: {} }, serverInfo: { name: "yesper", version: "0.2.0" } } });
     else if (m.method === "ping") reply(m.id, { result: {} });
     else if (m.method === "tools/list") reply(m.id, { result: { tools: TOOLS } });
     else if (m.method === "tools/call") {

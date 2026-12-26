@@ -1,0 +1,18 @@
+<p class="practice">Practice pass. It lives in this browser and no real person or agent is involved.</p>
+<div class="in app">
+<section id="v-pass" class="view" aria-label="Pass">
+ <div id="pull" aria-hidden="true">Pull to check again</div>
+ <div class="pass3d"><button id="flip" class="passcard" aria-label="Turn the card over"><canvas id="front" role="img" aria-label="Front of the pass"></canvas><span id="back" class="back" hidden></span></button></div>
+ <div class="under"><h1 id="state">No pass yet</h1><p id="left" class="plain"></p><p id="phrase" class="plain"></p>
+ <div class="row" id="mainacts"></div><p class="say" id="say" role="status"></p></div>
+</section>
+<section id="v-agents" class="view" aria-label="Agents" hidden><div class="vh"><h1>Agents</h1><button class="k warn" id="stopall">Stop all</button></div>
+ <form id="words" class="words"><label class="field">Allow a new agent in your own words<input id="wordsin" placeholder="let Shop helper ask 3 times a day for a week, for shop.example" autocomplete="off"></label><button class="k">Read it back</button></form><p class="say" id="wsay" role="status"></p>
+ <div id="agents"></div><h2 class="h">Who works for whom</h2><div id="tree" class="tree"></div></section>
+<section id="v-inbox" class="view" aria-label="Requests" hidden><div class="vh"><h1>Requests</h1><button class="k" id="sample">Send me a sample</button></div><p class="plain">Swipe right to allow, left to refuse, or use the buttons.</p><div id="inbox"></div></section>
+<section id="v-log" class="view" aria-label="Log" hidden><div class="vh"><h1>What was asked</h1><button class="k" id="export">Save as file</button></div><p class="say" id="logok" role="status"></p><div id="warn"></div><ol id="wlog" class="wlog"></ol></section>
+<section id="v-more" class="view" aria-label="More" hidden><h1>More</h1><div id="more"></div></section>
+<nav class="tabs" aria-label="Pass sections"><button data-tab="pass">Pass</button><button data-tab="agents">Agents</button><button data-tab="inbox">Requests<b id="badge" hidden></b></button><button data-tab="log">Log</button><button data-tab="more">More</button></nav>
+</div>
+<dialog id="sheet"><div id="sheetin"></div></dialog>
+<div id="toast" role="status" hidden></div>

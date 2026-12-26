@@ -1,10 +1,10 @@
 """Ask if a real human is behind an account. Hear yes or no.
 
-    from human_pass import HumanPass
-    r = HumanPass("http://127.0.0.1:8787").ask("ada", place="shop.example", min_score=70)
+    from yesper import Yesper
+    r = Yesper("http://127.0.0.1:8787").ask("ada", place="shop.example", min_score=70)
     if r.ok: ...
 
-Talks to a sandbox server (`npx human-pass sandbox`). Standard library only.
+Talks to a sandbox server (`npx yesper sandbox`). Standard library only.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import urllib.request
 from dataclasses import dataclass, field
 
 
-class HumanPassError(Exception):
+class YesperError(Exception):
     def __init__(self, code: str, message: str, fix: str = ""):
         super().__init__(message)
         self.code, self.fix = code, fix
@@ -32,7 +32,7 @@ class Answer:
         return self.ok
 
 
-class HumanPass:
+class Yesper:
     def __init__(self, url: str, key: str | None = None, timeout: float = 10):
         self.url, self.timeout, self.key = url.rstrip("/"), timeout, key
         if not key:
@@ -51,8 +51,8 @@ class HumanPass:
             try:
                 err = json.load(e)["error"]
             except (ValueError, KeyError):
-                raise HumanPassError("server_error", f"HTTP {e.code}") from None
-            raise HumanPassError(err["code"], err["message"], err.get("fix", "")) from None
+                raise YesperError("server_error", f"HTTP {e.code}") from None
+            raise YesperError(err["code"], err["message"], err.get("fix", "")) from None
 
     def ask(self, user: str, *, place: str = "", purpose: str = "", nonce: str = "", visitor: bool = False, when=None, **rules) -> Answer:
         """Rules: min_score (50, 70 or 90), has_pass, min_days_left, min_age_days, source, wallet_year."""

@@ -1,11 +1,11 @@
-"""The question as a LangChain tool. pip install langchain-core; npx human-pass sandbox"""
+"""The question as a LangChain tool. pip install langchain-core; npx yesper sandbox"""
 import os
 
 from langchain_core.tools import tool
 
-from human_pass import HumanPass
+from yesper import Yesper
 
-client = HumanPass(os.environ.get("HUMAN_PASS_URL", "http://127.0.0.1:8787"))
+client = Yesper(os.environ.get("YESPER_URL", "http://127.0.0.1:8787"))
 
 
 @tool

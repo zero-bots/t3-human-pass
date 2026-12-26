@@ -4,7 +4,7 @@
 import { verifyReceipt } from "./receipt.js";
 import { sha256 } from "./sha256.js";
 
-const HEADER = "human-pass-receipt";
+const HEADER = "yesper-receipt";
 /**
  * place      the name in every receipt, usually your domain
  * publicKey  the key that signs receipts (GET /v1/public-key)
@@ -18,7 +18,7 @@ export function createGate({ place, publicKey, secret, need = {}, trial, price, 
   if (!place || !publicKey || !secret || secret.length < 16) throw new Error("The gate needs place, publicKey and a secret of 16 characters or more.");
   const seen = new Map(), mac = (t) => sha256(`${secret}|${t}|${secret}`).slice(0, 32), nonce = () => { const t = `${Math.floor(now())}.${crypto.randomUUID()}`; return `${t}.${mac(t)}`; };
   const fresh = (n) => { const [t, id, m] = String(n).split("."); return !!m && m === mac(`${t}.${id}`) && now() - +t < 600; };
-  const deny = (status, error, extra = {}) => ({ pass: false, status, body: { error, human_pass: { place, nonce: nonce(), need: Object.keys(need), visitor: !!trial }, ...extra } });
+  const deny = (status, error, extra = {}) => ({ pass: false, status, body: { error, yesper: { place, nonce: nonce(), need: Object.keys(need), visitor: !!trial }, ...extra } });
 
   return async function gate(headers, request) {
     const token = headers.get(HEADER), pay = price ? { x402Version: 1, accepts: [price] } : {};
@@ -45,7 +45,7 @@ export const next = (o, handler) => { const g = createGate(o); return async (req
 // The agent's side: calls a gated page, answers its question once, tries again.
 export async function fetchAsHuman(url, { pass, user, ...init } = {}, f = fetch) {
   const first = await f(url, init); if (![401, 402].includes(first.status)) return first;
-  const ask = (await first.clone().json().catch(() => ({}))).human_pass; if (!ask) return first;
+  const ask = (await first.clone().json().catch(() => ({}))).yesper; if (!ask) return first;
   // Answer only for the host that was really called, or a page could collect receipts meant for others.
   if (new URL(url).host !== ask.place) throw new Error(`${new URL(url).host} asked for a receipt made out to ${ask.place}.`);
   const levels = ask.need.includes("min_score") ? { minScore: 70 } : {}, r = await pass.ask(user, { place: ask.place, nonce: ask.nonce, visitor: ask.visitor, ...levels, ...(ask.need.includes("has_pass") ? { hasPass: true } : {}) });

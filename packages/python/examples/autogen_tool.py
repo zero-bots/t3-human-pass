@@ -1,13 +1,13 @@
-"""The question as an AutoGen tool. pip install autogen-core; npx human-pass sandbox"""
+"""The question as an AutoGen tool. pip install autogen-core; npx yesper sandbox"""
 import asyncio
 import os
 
 from autogen_core import CancellationToken
 from autogen_core.tools import FunctionTool
 
-from human_pass import HumanPass
+from yesper import Yesper
 
-client = HumanPass(os.environ.get("HUMAN_PASS_URL", "http://127.0.0.1:8787"))
+client = Yesper(os.environ.get("YESPER_URL", "http://127.0.0.1:8787"))
 
 
 async def ask_human(user: str, place: str = "") -> str:

@@ -1,0 +1,2 @@
+import { $ } from "./ui.js"; import { C, fit, box, weave, loop } from "./art.js";
+loop([[$("empty"), (t) => { const [x, w, h] = fit($("empty")); x.setLineDash([8, 8]); x.strokeStyle = C.dim; x.lineWidth = 2; box(x, 2, 2, w - 4, h - 4, 20); x.stroke(); x.setLineDash([]); x.globalAlpha = .3; for (let i = 0; i < 3; i++) weave(x, w * .08, h * (.2 + i * .23), w * [.5, .38, .44][i], h * .11, t * (i % 2 ? -1 : 1), 0, w); }]]);

@@ -1,0 +1,101 @@
+<section class="hero" id="top"><canvas id="bg" aria-hidden="true"></canvas><div class="in">
+ <div><h1>An agent asks if you’re human. It learns yes or no.</h1>
+ <p class="lead">Your wallet, score and history stay sealed inside a contract on Terminal 3. An agent you allow gets the answer and nothing else.</p>
+ <div class="acts"><a class="btn" href="#try">Try it here</a><a class="btn alt" href="wallet.html">Open a practice pass</a></div></div>
+ <div class="stage"><canvas id="card" role="img" aria-label="A pass card. The wallet, score and name are covered by a woven security pattern. Only a seal reading YES can be read."></canvas><p class="hint">Move the glass over the card. Try to read the wallet.</p></div>
+</div></section>
+
+<section class="band lil" id="try"><div class="in">
+ <h2>Play every side of it</h2>
+ <p class="lead">Be the person, the issuer and the agent. The rules below are the ones in our contract, running as a simulation in your browser with a sample pass.</p>
+ <div class="lab">
+  <div class="pane"><canvas id="mini" role="img" aria-label="The sample pass and what the agent last learned"></canvas>
+   <div class="role"><b>You</b><div><button class="k" data-a="gi">Allow the issuer</button><button class="k" data-a="ga">Allow the agent</button><button class="k" data-a="fg">Delete my pass</button></div></div>
+   <div class="role"><b>Issuer</b><div><button class="k" data-a="is">Issue a pass</button><button class="k" data-a="rv">Revoke it</button></div></div>
+   <div class="role"><b>Agent</b><div><button class="k" data-a="ck">Ask “human?”</button><button class="k" data-a="ai">Try to issue</button><button class="k" data-a="rw">Try to read the wallet</button><label class="ruler">Score of at least<select id="min"><option>50</option><option selected>70</option><option>90</option></select></label></div></div>
+   <div class="role"><b>Time</b><div><button class="k" data-a="tm">Skip 31 days</button><button class="k" data-a="rs">Start over</button></div></div>
+  </div>
+  <div class="pane logp"><div class="logh"><h3>What happened</h3><button class="k on" id="play">Replay the testnet run</button></div><ul id="log" aria-live="polite"></ul></div>
+ </div>
+ <p class="note">This page does not call Terminal 3. The replay follows the order and results we recorded on T3N testnet on 22 Dec 2026, with a developer test account.</p>
+</div></section>
+
+<section class="band" id="seen"><div class="in">
+ <h2>What the agent gets to see</h2>
+ <p class="lead">Drag the edge. On the left, an agent that was handed a profile. On the right, the same person with a pass.</p>
+ <div class="cmp" id="cmp"><canvas id="cmpc" role="img" aria-label="Left: a made-up profile with wallet, score, balance and history in the open. Right: the same fields covered, and one seal reading YES."></canvas><input type="range" id="cmpr" min="4" max="96" value="52" aria-label="How much of the profile is covered"></div>
+ <p class="note plain">The person and every value on the left are made up.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in two">
+ <div><h2>Who sees what</h2><p class="lead">Pick someone and read what they know about you.</p><div class="row" id="eyes" style="margin-top:28px" role="group" aria-label="Whose view"></div></div>
+ <ul class="eye" id="eye" aria-live="polite"></ul>
+</div></section>
+
+<section class="band" id="how"><div class="in">
+ <h2>From a wallet to one word</h2>
+ <div class="steps"><div class="stick"><canvas id="rose" aria-hidden="true"></canvas></div>
+ <ol class="s">
+  <li><span class="who">You</span><h3>Prove the wallet</h3><p>Sign a free message. If your wallet can’t sign, send an exact tiny amount of BNB to yourself. It never leaves your wallet.</p></li>
+  <li><span class="who">Issuer</span><h3>Read the chain</h3><p>ZeroBots looks up which bot checks that wallet has passed on BNB Chain. It only reads.</p></li>
+  <li><span class="who">Terminal 3</span><h3>Seal the pass</h3><p>The issuer writes the result into a private map inside a protected contract. It lasts 30 days.</p></li>
+  <li><span class="who">You</span><h3>Allow one agent</h3><p>You pick the agent. The only thing it may call is <code>check</code>.</p></li>
+  <li><span class="who">Agent</span><h3>Get the answer</h3><p>Three true or false values come back. The wallet and score stay where they are.</p></li>
+ </ol></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in two">
+ <div><h2>Who can do what</h2><p class="lead">The contract knows who is asking and who they are asking about, so an agent can never write its own pass.</p></div>
+ <table><thead><tr><th>Action</th><th>You</th><th>Issuer</th><th>Allowed agent</th><th>Others</th></tr></thead><tbody>
+ <tr><td>Issue</td><td class="n">No</td><td class="y">If you allow it</td><td class="n">Refused, 403</td><td class="n">No</td></tr>
+ <tr><td>Revoke</td><td class="n">No</td><td class="y">If you allow it</td><td class="n">No</td><td class="n">No</td></tr>
+ <tr><td>Check</td><td class="y">Yes</td><td>Not needed</td><td class="y">Yes or no only</td><td class="n">No</td></tr>
+ <tr><td>Delete</td><td class="y">Your own pass</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr></tbody></table>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+ <h2>Other ways to prove a human</h2>
+ <table style="margin-top:36px"><thead><tr><th></th><th>World ID</th><th>Self</th><th>Human Passport</th><th class="me">Yesper</th></tr></thead><tbody>
+ <tr><td>You start with</td><td>An iris scan, for the strongest level</td><td>A passport or ID card</td><td>A set of credentials</td><td class="me">A BNB Chain wallet that passed ZeroBots checks</td></tr>
+ <tr><td>Tools for agents</td><td>AgentKit, in beta</td><td>Agent ID</td><td>Scoped permissions</td><td class="me">One contract call</td></tr>
+ <tr><td>Size today</td><td>Over 18 million people</td><td>We found no public count</td><td>Over 2.18 million accounts</td><td class="me">0 on Terminal 3 so far</td></tr></tbody></table>
+ <p class="src">Read in public sources in December 2026: <a href="https://bridgers.agency/en/blog/world-agentkit-proof-of-human">AgentKit</a>, <a href="https://blog.gobuy.ai/blog/world-proof-of-human-verified-agent-perks-evidence-layer-2026/">World numbers</a>, <a href="https://docs.self.xyz/docs/agent-id/overview/">Self</a>, <a href="https://passport.human.tech/blog/holonym-foundation-quarterly-update-q2-2026">Human Passport</a>.</p>
+</div></section>
+
+<section class="band dark" id="status"><div class="in">
+ <h2>Where it stands</h2>
+ <div class="stat"><div><b id="users">0</b><small id="when">real users on Terminal 3, checked 26 Dec 2026. Our own test accounts are never counted.</small></div>
+ <div><b>158</b><small>wallets held a ZeroBots Human Pass on BNB Chain on 22 Dec 2026. None has a Terminal 3 pass yet.</small></div>
+ <div><b>1280</b><small>is our contract’s number on T3N testnet.</small></div></div>
+ <ul class="st"><li><b>Works</b><span>The full run on testnet: allow, issue, ask, refuse, revoke, ask again.</span></li>
+ <li><b>Tested by us</b><span>Signing up a brand-new account by email, on 22 Dec 2026.</span></li>
+ <li><b>Waiting</b><span>Public sign-up. Each new account must have 10,000 credits available, although about 440 are spent. We are waiting for Terminal 3 to add credits.</span></li>
+ <li><b>Written, not live</b><span>Contract version 0.2: limits per agent, a question log, receipts, codes per shop. It passes its tests and waits to be deployed. <a href="proof.html">See every claim</a>.</span></li>
+ <li><b>Not built</b><span>Holding your own key in the browser, and the move from testnet to production. Today we hold the account key for you.</span></li></ul>
+</div></section>
+
+<section class="band" id="build"><div class="in two">
+ <div><h2>Ask from your own agent</h2><p class="lead">The sandbox has four sample people and needs no key. The same code asks the real contract on Terminal 3 when you give it one.</p><div class="acts"><a class="btn" href="docs.html">Read the docs</a><a class="btn alt" href="https://github.com/zero-bots/t3-human-pass">Open the code</a></div></div>
+ <div><div class="code"><button data-copy="c1">Copy</button><pre id="c1">import { connect } from "./packages/js/src/index.js";
+
+const pass = await connect({ sandbox: true });
+const r = await pass.ask("ada", { place: "shop.example" });
+
+console.log(r.ok); // true: a human stands behind it</pre></div>
+ <div class="code"><button data-copy="c2">Copy</button><pre id="c2">git clone https://github.com/zero-bots/t3-human-pass
+cd t3-human-pass
+node packages/js/bin/cli.js agent "My first agent"</pre></div></div></div>
+</div></section>
+
+<section class="band lil" id="video"><div class="in"><h2>The whole thing in 1:40</h2><video controls preload="none" poster="assets/demo-poster.jpg"><source src="assets/demo.mp4" type="video/mp4"></video></div></section>
+
+<section class="band"><div class="in two"><div><h2>Questions</h2><label class="field" style="margin-top:28px;max-width:340px">Find a question<input id="fq" type="search" placeholder="wallet, key, stop"></label></div><div id="faq">
+ <details><summary>Can I use it today?</summary><p>You can try the simulation above and run the testnet code. Public sign-up is paused until Terminal 3 adds credits.</p></details>
+ <details><summary>What does an agent learn about me?</summary><p>Only true or false values: whether you passed as human, whether your score meets the level it asked for, and whether you hold a ZeroBots pass.</p></details>
+ <details><summary>Is this an identity check?</summary><p>No. It means a wallet passed ZeroBots’ checks. It doesn’t say who you are, and it isn’t KYC.</p></details>
+ <details><summary>Who holds my key?</summary><p>For now we hold the key of your Terminal 3 account, tied to your wallet. Holding it yourself is planned. We say so before you sign up.</p></details>
+ <details><summary>How do I stop an agent?</summary><p>Remove its permission and it can no longer ask. You can also ask us to revoke the pass, and then every agent hears no.</p></details>
+ <details><summary>Could two shops compare notes about me?</summary><p>Not with version 0.2. Each shop gets its own code for you, and two codes can’t be matched. That version is written and tested, and waits to go on testnet.</p></details>
+ <details><summary>What happens if I lose the wallet?</summary><p>Ask us to revoke the pass at contact@zerobots.network. Moving a pass to a new wallet can be tried in the practice pass, and isn’t open for real accounts yet.</p></details>
+ <p id="nofaq" class="plain" hidden>No question matches. Ask in the <a href="https://t.me/zerobots_chat">Telegram group</a>.</p>
+</div></div></section>

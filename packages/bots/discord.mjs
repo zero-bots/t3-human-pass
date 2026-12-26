@@ -1,5 +1,5 @@
 // Discord door: /human <receipt> gives a role, and the role goes away when it is no longer backed by a fresh answer.
-//   DISCORD_BOT_TOKEN, DISCORD_PUBLIC_KEY, DISCORD_ROLE_ID, HUMAN_PASS_URL, then set the interactions URL in Discord.
+//   DISCORD_BOT_TOKEN, DISCORD_PUBLIC_KEY, DISCORD_ROLE_ID, YESPER_URL, then set the interactions URL in Discord.
 import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
 import { verifyReceipt } from "../js/src/receipt.js";
@@ -33,9 +33,9 @@ export function createDiscordDoor({ api, publicKey, discordKey, role, keepDays =
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
-  const e = process.env; for (const k of ["DISCORD_BOT_TOKEN", "DISCORD_PUBLIC_KEY", "DISCORD_ROLE_ID", "HUMAN_PASS_URL"]) if (!e[k]) throw new Error(`Set ${k}.`);
+  const e = process.env; for (const k of ["DISCORD_BOT_TOKEN", "DISCORD_PUBLIC_KEY", "DISCORD_ROLE_ID", "YESPER_URL"]) if (!e[k]) throw new Error(`Set ${k}.`);
   const api = async (method, path) => { const r = await fetch(`https://discord.com/api/v10${path}`, { method, headers: { authorization: `Bot ${e.DISCORD_BOT_TOKEN}` } }); if (!r.ok) throw new Error(`${method} ${path}: ${r.status}`); };
-  const door = createDiscordDoor({ api, publicKey: await (await fetch(`${e.HUMAN_PASS_URL}/v1/public-key`)).json(), discordKey: e.DISCORD_PUBLIC_KEY, role: e.DISCORD_ROLE_ID });
+  const door = createDiscordDoor({ api, publicKey: await (await fetch(`${e.YESPER_URL}/v1/public-key`)).json(), discordKey: e.DISCORD_PUBLIC_KEY, role: e.DISCORD_ROLE_ID });
   setInterval(() => door.sweep().catch((x) => console.error(x.message)), 3600e3);
   createServer(async (req, res) => {
     let body = ""; for await (const c of req) { body += c; if (body.length > 1e5) return res.writeHead(413).end(); }

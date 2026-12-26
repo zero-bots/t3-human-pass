@@ -37,8 +37,8 @@ test("a signed answer works once, for one wallet, in one place", async () => {
   const w = await world(), a = await w.answer(), claim = (from, args) => w.call(from, Jar, w.jar, "claim", args);
   assert.equal((await claim(BOB, a)).fail, "WrongPlace"); assert.equal((await claim(ANN, a)).ok, true); assert.equal((await claim(ANN, a)).fail, "AlreadyUsed");
   assert.equal((await claim(ANN, await w.answer({ nonce: "0x" + "02".repeat(32) }))).fail, "Error", "same human twice");
-  assert.equal((await claim(ANN, await w.answer({}, other))).fail, "BadSignature"); assert.equal((await claim(ANN, await w.answer({}, signer, w.jar))).fail, "BadSignature");
-  const [m, s] = await w.answer({ visitor: "0x" + "88".repeat(32) }); assert.equal((await claim(ANN, [{ ...m, level: 90 }, s])).fail, "BadSignature"); assert.equal((await claim(ANN, [m, s.slice(0, -2)])).fail, "BadSignature");
+  assert.equal((await claim(ANN, await w.answer({ nonce: "0x" + "04".repeat(32) }, other))).fail, "BadSignature"); assert.equal((await claim(ANN, await w.answer({ nonce: "0x" + "05".repeat(32) }, signer, w.jar))).fail, "BadSignature");
+  const [m, s] = await w.answer({ visitor: "0x" + "88".repeat(32), nonce: "0x" + "06".repeat(32) }); assert.equal((await claim(ANN, [{ ...m, level: 90 }, s])).fail, "BadSignature"); assert.equal((await claim(ANN, [m, s.slice(0, -2)])).fail, "BadSignature");
   w.pass(601); assert.equal((await claim(ANN, [m, s])).fail, "Expired");
 });
 

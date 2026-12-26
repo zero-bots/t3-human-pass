@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My pass · Yesper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://t3app.zerobots.network; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Try the pass from the owner's side: make one, answer requests, set limits, stop an agent. Practice data only.">
+<meta property="og:title" content="My pass · Yesper">
+<meta property="og:description" content="Try the pass from the owner's side: make one, answer requests, set limits, stop an agent. Practice data only.">
+<meta property="og:image" content="https://t3.zerobots.network/assets/share-wallet.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EDF1EA">
+<link rel="icon" href="assets/yesper-icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="base.css">
+</head>
+<body class="p-wallet">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="in"><a class="brand" href="./"><img src="assets/yesper-icon.svg" alt="">Yesper</a><button id="menu" class="mini" aria-expanded="false" aria-controls="links">Menu</button><div id="links"><a href="wallet.html" aria-current="page">My pass</a><a href="try.html">Try it</a><a href="uses.html">Uses</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="https://x.com/zero_bots">X</a><a href="https://t.me/zerobots_chat">Telegram</a><button class="mini" data-uv-button aria-pressed="false">UV light</button><button class="mini" data-theme-button>Night</button></div></div><canvas id="prog" aria-hidden="true"></canvas></nav>
+<main id="main">
+<p class="practice">Practice pass. It lives in this browser and no real person or agent is involved.</p>
+<div class="in app">
+<section id="v-pass" class="view" aria-label="Pass">
+ <div id="pull" aria-hidden="true">Pull to check again</div>
+ <div class="pass3d"><button id="flip" class="passcard" aria-label="Turn the card over"><canvas id="front" role="img" aria-label="Front of the pass"></canvas><span id="back" class="back" hidden></span></button></div>
+ <div class="under"><h1 id="state">No pass yet</h1><p id="left" class="plain"></p><p id="phrase" class="plain"></p>
+ <div class="row" id="mainacts"></div><p class="say" id="say" role="status"></p></div>
+</section>
+<section id="v-agents" class="view" aria-label="Agents" hidden><div class="vh"><h1>Agents</h1><button class="k warn" id="stopall">Stop all</button></div>
+ <form id="words" class="words"><label class="field">Allow a new agent in your own words<input id="wordsin" placeholder="let Shop helper ask 3 times a day for a week, for shop.example" autocomplete="off"></label><button class="k">Read it back</button></form><p class="say" id="wsay" role="status"></p>
+ <div id="agents"></div><h2 class="h">Who works for whom</h2><div id="tree" class="tree"></div></section>
+<section id="v-inbox" class="view" aria-label="Requests" hidden><div class="vh"><h1>Requests</h1><button class="k" id="sample">Send me a sample</button></div><p class="plain">Swipe right to allow, left to refuse, or use the buttons.</p><div id="inbox"></div></section>
+<section id="v-log" class="view" aria-label="Log" hidden><div class="vh"><h1>What was asked</h1><button class="k" id="export">Save as file</button></div><p class="say" id="logok" role="status"></p><div id="warn"></div><ol id="wlog" class="wlog"></ol></section>
+<section id="v-more" class="view" aria-label="More" hidden><h1>More</h1><div id="more"></div></section>
+<nav class="tabs" aria-label="Pass sections"><button data-tab="pass">Pass</button><button data-tab="agents">Agents</button><button data-tab="inbox">Requests<b id="badge" hidden></b></button><button data-tab="log">Log</button><button data-tab="more">More</button></nav>
+</div>
+<dialog id="sheet"><div id="sheetin"></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+</main>
+<footer><div class="in foot"><div><a class="brand" href="./"><img src="assets/yesper-icon.svg" alt="">Yesper</a><p>A ZeroBots project on Terminal 3. The contract is adapted from Terminal-3/agent-vault-starter (Apache-2.0).</p></div>
+<div><a href="wallet.html">My pass</a><a href="try.html">Try it</a><a href="uses.html">Uses</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a></div>
+<div><a href="verify.html">Check a receipt</a><a href="press.html">Press and brand</a><a href="https://t3app.zerobots.network">Sign-up page</a><a href="https://github.com/zero-bots/t3-human-pass">GitHub</a></div>
+<div><a href="https://x.com/zero_bots">X</a><a href="https://t.me/zerobots_chat">Telegram</a><a href="https://zerobots.network">ZeroBots</a><a href="mailto:contact@zerobots.network">contact@zerobots.network</a></div></div></footer>
+<div class="ink" aria-hidden="true"><i>yes or no and nothing else</i></div>
+<script type="module" src="ui.js"></script>
+<script type="module" src="wallet.js"></script>
+</body>
+</html>

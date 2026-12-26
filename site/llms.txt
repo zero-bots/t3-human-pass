@@ -1,0 +1,423 @@
+# Yesper
+
+> An AI agent asks if a real human is behind an account and hears yes or no. Docs for version 0.2. The contract on Terminal 3 testnet is still 0.1.
+
+Site: https://t3.zerobots.network
+Code: https://github.com/zero-bots/t3-human-pass
+
+## Start in five minutes
+
+You ask one question: is a real human behind this account? You hear yes or no. Press Run and it happens on this page, with sample people.
+
+```
+import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const r = await pass.ask("ada", { place: "shop.example" });
+console.log(r.ok);
+console.log(r.answers);
+```
+
+There are four sample people. ada has a valid pass, bo’s ran out, cy’s was revoked and dee never had one. Change the name and run it again.
+
+### On your machine
+The packages aren’t on npm or PyPI yet, so take them from the repository. You need Node 20 or newer.
+
+```
+git clone https://github.com/zero-bots/t3-human-pass
+cd t3-human-pass
+node packages/js/bin/cli.js agent "My first agent"
+node packages/js/bin/cli.js sandbox   # the HTTP API on port 8787
+```
+
+In your own code, replace `"yesper"` with the path to `packages/js/src/index.js`.
+
+## How it works
+
+Four parties. Each one knows as little as it can.
+- The person allows an issuer to write a pass and an agent to ask about it.
+- The issuer, ZeroBots, looks at the person’s wallet on BNB Chain and writes a score and dates.
+- The contract on Terminal 3 keeps the pass in protected hardware and applies the person’s limits.
+- The agent asks and hears true or false.
+
+### Who may call what
+Pick a square to read the rule.
+
+## Ask a question
+
+Every answer includes `verified_human`. Add rules when you need more. `ok` is true only when all of them are.
+Option | Question | Allowed | 
+minScore | Is the score at least this? | 50, 70, 90 | 
+hasPass | Do they hold a ZeroBots pass? | true, false | 
+minDaysLeft | Will the pass last this long? | 0 to 30 | 
+minAgeDays | Have they held a pass this long? | 0 to 3650 | 
+source | Was this source used? | zerobots today | 
+walletYear | Is the wallet over a year old? | true, false |
+
+```
+import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const r = await pass.ask("ada", {
+  place: "shop.example",
+  purpose: "member price",
+  minScore: 70,
+  minDaysLeft: 7,
+});
+console.log(r.ok, r.answers);
+```
+
+### Mix rules
+Use `when` with `all`, `any` and `not`. It can only use answers you asked for.
+
+```
+import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const r = await pass.ask("ada", {
+  minScore: 90,
+  minAgeDays: 2,
+  when: { any: ["min_score",
+                { all: ["verified_human", "min_age_days"] }] },
+});
+console.log(r.ok, r.answers);
+```
+
+### A no is just a no
+You aren’t told whether a pass ran out, was revoked or never existed. If the person’s limits blocked the question, you get `refused` with a reason, and every answer is false.
+
+## Know them next time
+
+Set `visitor` and you get a code that stays the same for this person at your place. Another shop gets a different one, and the two can’t be matched.
+
+```
+import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const a = await pass.ask("ada", { place: "a.example", visitor: true });
+const b = await pass.ask("ada", { place: "b.example", visitor: true });
+console.log(a.visitor);
+console.log(b.visitor);
+```
+
+## Receipts
+
+Each answer comes with a signed receipt. It names the place, the question and the answer. It never names the person. It’s good for 10 minutes and only at that place.
+
+```
+import { connect, verifyReceipt } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const r = await pass.ask("ada", { place: "shop.example" });
+const key = await pass.publicKey();
+
+const good = await verifyReceipt(r.receipt, key, { place: "shop.example" });
+console.log("here:", good.ok);
+
+try {
+  await verifyReceipt(r.receipt, key, { place: "other.example" });
+} catch (e) {
+  console.log("elsewhere:", e.message);
+}
+```
+
+Need a common format? `toSdJwt` turns the answers into an SD-JWT, where each answer stays hidden until its holder shows it.
+On Terminal 3 the receipt’s digest is written into the transaction, so it can be checked against the network. The signature shown here comes from the sandbox. Signing inside the contract needs Terminal 3’s approval, which we haven’t asked for yet.
+
+## Protect a page
+
+Put the gate in front of a route. It sends a one-time number, the agent answers with a receipt, and the gate checks it. Your shop never contacts us and never learns who came.
+
+```
+// Hono
+import { hono } from "yesper/gate";
+
+app.use("/member/*", hono({
+  place: "shop.example",
+  publicKey,                       // GET /v1/public-key
+  secret: process.env.GATE_SECRET, // 16+ random characters
+}));
+
+// Express: import { express } from "yesper/gate"
+// Next.js: export const GET = next({ ... }, handler)
+```
+
+### Free tries, then pay
+`trial: 3` gives each person three free uses, however many agents they run. Add `price` and agents without a pass get x402 payment terms instead. You supply the `paid` function that checks a payment.
+
+```
+hono({
+  place, publicKey, secret,
+  trial: 3,
+  price: { scheme: "exact", network: "base", maxAmountRequired: "10000", /* … */ },
+  paid: async (request) => checkPayment(request),
+})
+```
+
+### The agent’s side
+
+```
+import { fetchAsHuman } from "yesper/gate";
+const page = await fetchAsHuman("https://shop.example/member/lamp", { pass, user });
+```
+
+Free tries are counted in memory. Pass your own `used` store if you run more than one server.
+
+## Add a button
+
+One tag for any form. It fires an event with the answer. Without a real connection it runs in practice mode and says so.
+
+```
+<script type="module" src="badge.js"></script>
+<yesper-badge place="shop.example"></yesper-badge>
+<script>
+  addEventListener("yesper", (e) => { sendButton.disabled = !e.detail.ok; });
+</script>
+```
+
+Anything decided in the browser can be faked by its owner. Check the receipt on your server before it matters.
+
+## The person’s limits
+
+People decide how each agent may ask. Agents they never limited get 10 questions a day for 30 days.
+- Time: 1 to 30 days, certain hours, or one single question
+- Amount: 1 to 1,000 questions a day
+- Places: up to 20 shops it may ask for
+- Pause, remove, stop all: work from the next question on
+- Works for: a helper stops when the agent above it stops
+
+```
+import { connect, ruleWords, limitFromWords } from "yesper";
+const pass = await connect({ sandbox: true });
+const now = Date.now() / 1000;
+
+// Plain words in, plain words out
+const rule = limitFromWords("ask 3 times a day for a week, for shop.example");
+console.log(rule);
+
+const q = await pass.request("ada", { purpose: "member price", ...rule });
+console.log(q.review);
+const saved = await pass.call("POST", "/v1/me/ada", { answer_request: q.id, allow: true });
+console.log(ruleWords(Object.values(saved.agents)[0], now));
+
+console.log((await pass.ask("ada", { place: "other.example" })).refused);
+```
+
+Try the same from the person’s side in the practice pass.
+
+## Long jobs
+
+A job that runs for hours should ask again on the way. `keepAsking` gives you a signal that aborts when the answer turns to no.
+
+```
+import { connect, keepAsking } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const job = await keepAsking(() => pass.ask("ada"), { everyMs: 300 });
+job.signal.addEventListener("abort", () => console.log("job stopped"));
+
+await new Promise((r) => setTimeout(r, 700));
+console.log("still running:", !job.signal.aborted);
+await pass.call("POST", "/v1/me/ada", { revoke: true });
+console.log("pass revoked");
+await new Promise((r) => setTimeout(r, 500));
+```
+
+## Groups, pairs, later
+
+Three ways to ask that give away even less.
+
+```
+import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+// Both or nothing
+console.log(await pass.call("POST", "/v1/mutual", { a: "ada", b: "bo" }));
+
+// Only a count, five people or more
+const users = ["ada", "bo", "cy", "dee", "someone"];
+console.log(await pass.call("POST", "/v1/ask-group", { users }));
+
+// Fixed now, readable later
+const open_at = Math.floor(Date.now() / 1000) + 2;
+const s = await pass.call("POST", "/v1/sealed", { user: "ada", open_at });
+console.log(await pass.call("GET", "/v1/sealed/" + s.id));
+await new Promise((r) => setTimeout(r, 2500));
+console.log(await pass.call("GET", "/v1/sealed/" + s.id));
+```
+
+These run in the sandbox server. They aren’t part of the contract.
+
+## Claude, LangChain and others
+
+### MCP
+Claude and other MCP clients can ask directly.
+
+```
+{
+  "mcpServers": {
+    "yesper": {
+      "command": "node",
+      "args": ["/path/to/t3-human-pass/packages/js/bin/cli.js", "mcp"]
+    }
+  }
+}
+```
+
+### Python frameworks
+
+```
+from langchain_core.tools import tool
+from yesper import Yesper
+
+client = Yesper("http://127.0.0.1:8787")
+
+@tool
+def ask_human(user: str, place: str = "") -> str:
+    """Ask if a real human stands behind an account."""
+    return "yes" if client.ask(user, place=place) else "no"
+```
+
+There are files for LangChain, CrewAI and AutoGen in packages/python/examples. We ran the LangChain and AutoGen ones. The CrewAI one hasn’t been run yet.
+
+### n8n and Zapier
+Import `integrations/n8n-ask-human.json`, or add a web request step that posts to `/v1/ask`. We haven’t tried the n8n file in a live n8n.
+
+## Door bots
+
+Someone asks to join, the bot sends one question, and a receipt opens the door. No wallet, no photo, no phone number.
+
+```
+# Telegram: make the bot an admin and turn on join requests
+TELEGRAM_BOT_TOKEN=… YESPER_URL=http://127.0.0.1:8787 \
+  node packages/bots/telegram.mjs
+
+# Discord: /human gives a role for 30 days
+DISCORD_BOT_TOKEN=… DISCORD_PUBLIC_KEY=… DISCORD_ROLE_ID=… YESPER_URL=… \
+  node packages/bots/discord.mjs
+```
+
+Both are tested against stand-ins. Neither has guarded a real group yet.
+
+## Contracts on BNB Chain
+
+`HumanGate` lets a contract require a human. It checks a signed answer that works for one contract, one wallet and one use, and returns the visitor code.
+
+```
+function claim(HumanGate.Answer calldata a, bytes calldata sig) external {
+    (bytes32 visitor, ) = gate.use(a, sig, msg.sender);
+    require(!claimed[visitor], "already claimed");
+    claimed[visitor] = true;
+    // …
+}
+```
+
+Written and tested locally. It isn’t deployed or audited, so don’t put money behind it.
+
+## Use the real contract
+
+Same code, one change. You need a Terminal 3 agent key and a person who allowed your agent to call `check`.
+
+```
+const pass = await connect({
+  t3n: {
+    apiKey: process.env.T3N_AGENT_API_KEY,
+    contractId: "z:52928ef6…:pass",
+    env: "testnet",
+  },
+});
+const r = await pass.ask(personDid, { minScore: 70 });
+```
+
+The contract on testnet is version 0.1. It takes `minScore` and `hasPass`. Anything else throws an error that says so, until 0.2 is deployed.
+
+## HTTP API
+
+Pick a call, change it, send it. It runs against a sandbox inside this page. Your key was made when the page opened.
+
+## Errors and fixes
+
+Every error has a code, a reason and a fix. `refused` on an answer uses the same codes.
+Code | Why | What to do | 
+`bad_input` | The question has a field that is missing, unknown or out of range. | Read the detail after the colon. Score levels are 50, 70 and 90 only. | 
+`no_calling_user` | The call didn't say which person it is about. | Send the person's DID as pii_did, or user in this package. | 
+`owner_only` | An agent tried something only the person can do. | Limits, the log and deletion belong to the person. Ask them to do it. | 
+`not_issuer` | Someone other than the issuer tried to write a pass. | Only the issuer service can issue or revoke. | 
+`not_delegated` | The issuer acted without a person's permission. | The person must allow the issuer first. | 
+`issuer_not_configured` | The contract has no issuer yet. | The tenant sets config.issuer once after deploying. | 
+`too_many_agents` | The person already has 10 active agents. | They need to remove one first. | 
+`stopped` | The person stopped all agents. | Wait. Only they can resume. | 
+`paused` | The person paused this agent. | Wait, or ask them to resume it. | 
+`permission_ended` | The permission ran out, was used up, or was removed. | Ask the person for a new one. | 
+`daily_limit` | The agent used all its questions for today. | Try again after midnight UTC, and reuse a receipt while it's valid. | 
+`outside_hours` | The person only allows questions at certain hours. | Try again inside those hours (UTC). | 
+`place_not_allowed` | The person didn't allow questions for this place. | Send the exact place they allowed, or ask them to add it. | 
+`score_probing` | A second score level was asked on the same day. | Pick one level and keep to it. | 
+`parent_ended` | The agent this one works for has lost its permission. | Fix the parent agent first. | 
+`parent_paused` | The agent this one works for is paused. | Resume the parent agent first. | 
+`parent_removed` | The agent this one works for no longer exists. | Ask the person to set the parent again. | 
+`bad_key` | The API key is missing or unknown. | Create a sandbox key with POST /v1/keys. | 
+`rate_limited` | Too many calls in a short time. | Wait a minute, then slow down. | 
+`not_found` | Nothing exists at that address. | Check the path and the ID. | 
+`group_too_small` | A group question needs at least 5 people. | Smaller groups would point at one person. | 
+`bad_receipt` | The receipt was changed, is out of date, or is for another place. | Ask again and send the new receipt within 10 minutes. |
+
+## Where the data goes
+
+Follow each piece from the person to where it stops.
+Data | Who sees it | Kept for | 
+Email and name | Terminal 3, through our server | We don’t keep it | 
+Wallet | Our server, during sign-up | Only a scrambled code, to stop double sign-ups | 
+Score and dates | The contract | Until the person deletes it, or a new pass replaces it. After 30 days it only answers no | 
+Limits and log | The person | The last 50 questions | 
+Yes or no | The agent and the shop | Up to them |
+
+## What it can’t do
+
+- It can’t tell you who someone is, how old they are or where they live.
+- It can’t prove the person is at the keyboard right now. A pass can be lent.
+- It’s only as good as ZeroBots’ checks of a wallet. Someone with several aged wallets could pass more than once.
+- Today we hold the key of each Terminal 3 account we create.
+- It relies on Terminal 3’s hardware being sound.
+- Every new account needs credits, so sign-up is paused.
+
+## Run your own
+
+Build the contract, publish it under your own Terminal 3 tenant, and choose your own issuer.
+
+```
+rustup target add wasm32-wasip2
+cd contract
+cargo test
+cargo build --release --target wasm32-wasip2
+sha256sum target/wasm32-wasip2/release/human_pass.wasm
+```
+
+Create four private maps first: `pass`, `policy`, `log` and `config`. Then set `config.issuer` to your issuer’s DID. If you change it later, the new one waits 48 hours before it can write.
+
+## Words we use
+
+Pass: A sealed record that says a human was checked. Lasts up to 30 days.
+Issuer: Whoever checks people and writes passes. Here, ZeroBots.
+Agent: A program that acts for someone.
+Place: The shop, site or group an answer is for.
+Receipt: A signed copy of one answer.
+Visitor code: What one place uses to know the same person again.
+DID: An account ID on Terminal 3.
+TEE: Protected hardware that hides what runs inside, even from the machine’s owner.
+Credits: What Terminal 3 charges for calls.
+Sandbox: Our practice version with sample people.
+
+## Versions
+
+These docs describe version 0.2.
+
+### 0.2, 27 Dec 2026, not deployed
+- Limits per agent, stop all, helpers under agents
+- A question log the person can read, each line tied to the last
+- Receipts, codes per shop, purpose and place in every question
+- Fixed score levels and a block on guessing
+- A new issuer key waits 48 hours
+
+### 0.1, 22 Dec 2026, on testnet
+- issue, check, revoke, forget

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Press and brand · Yesper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://t3app.zerobots.network; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Logos, colours, pictures and short descriptions.">
+<meta property="og:title" content="Press and brand · Yesper">
+<meta property="og:description" content="Logos, colours, pictures and short descriptions.">
+<meta property="og:image" content="https://t3.zerobots.network/assets/share-press.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#EDF1EA">
+<link rel="icon" href="assets/yesper-icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="base.css">
+</head>
+<body class="p-press">
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="in"><a class="brand" href="./"><img src="assets/yesper-icon.svg" alt="">Yesper</a><button id="menu" class="mini" aria-expanded="false" aria-controls="links">Menu</button><div id="links"><a href="wallet.html">My pass</a><a href="try.html">Try it</a><a href="uses.html">Uses</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="https://x.com/zero_bots">X</a><a href="https://t.me/zerobots_chat">Telegram</a><button class="mini" data-uv-button aria-pressed="false">UV light</button><button class="mini" data-theme-button>Night</button></div></div><canvas id="prog" aria-hidden="true"></canvas></nav>
+<main id="main">
+<section class="top in"><h1>Use our name well</h1><p class="lead">Logos, colours and words you can copy. Free for articles, talks and integrations.</p></section>
+<section class="in logos"><a href="assets/yesper-light.svg" download><img src="assets/yesper-light.svg" alt="Yesper logo for light backgrounds"><span>For light backgrounds</span></a><a class="d" href="assets/yesper-dark.svg" download><img src="assets/yesper-dark.svg" alt="Yesper logo for dark backgrounds"><span>For dark backgrounds</span></a><a href="assets/yesper-icon.svg" download><img src="assets/yesper-icon.svg" alt="Yesper icon"><span>Icon</span></a><a href="assets/yesper-icon-ink.svg" download><img src="assets/yesper-icon-ink.svg" alt="Yesper icon in ink"><span>Icon in ink</span></a><a href="assets/yesper-icon-lilac.svg" download><img src="assets/yesper-icon-lilac.svg" alt="Yesper icon in lilac"><span>Icon in lilac</span></a><div><canvas id="anim" role="img" aria-label="The logo drawing itself"></canvas><button class="k small" id="again">Draw it again</button></div></section>
+<section class="band"><div class="in two"><div><h2>In one line, or three</h2></div><div><p class="quote" id="p1">Yesper lets an AI agent ask if a real human is behind an account, and hear only yes or no.</p><button class="k small" data-copy="p1">Copy</button><p class="quote" id="p2" style="margin-top:34px">Yesper is a private pass for people who use AI agents. The pass sits in a protected contract on Terminal 3, and an agent you allow can ask whether a human is there. It never gets the wallet, the score or the name.</p><button class="k small" data-copy="p2">Copy</button></div></div></section>
+<section class="band lil"><div class="in two"><div><h2>Colours</h2><div class="sw" id="sw"></div></div><div><h2>Please</h2><ul class="rules"><li>Leave space around the logo, at least the width of its dot.</li><li>Don’t stretch it, recolour it or add effects.</li><li>Don’t suggest that Terminal 3, BNB Chain or anyone else backs it.</li><li>Say “a human stands behind it”. Don’t say “verified identity”, because it isn’t one.</li></ul></div></div></section>
+
+</main>
+<footer><div class="in foot"><div><a class="brand" href="./"><img src="assets/yesper-icon.svg" alt="">Yesper</a><p>A ZeroBots project on Terminal 3. The contract is adapted from Terminal-3/agent-vault-starter (Apache-2.0).</p></div>
+<div><a href="wallet.html">My pass</a><a href="try.html">Try it</a><a href="uses.html">Uses</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a></div>
+<div><a href="verify.html">Check a receipt</a><a href="press.html">Press and brand</a><a href="https://t3app.zerobots.network">Sign-up page</a><a href="https://github.com/zero-bots/t3-human-pass">GitHub</a></div>
+<div><a href="https://x.com/zero_bots">X</a><a href="https://t.me/zerobots_chat">Telegram</a><a href="https://zerobots.network">ZeroBots</a><a href="mailto:contact@zerobots.network">contact@zerobots.network</a></div></div></footer>
+<div class="ink" aria-hidden="true"><i>yes or no and nothing else</i></div>
+<script type="module" src="ui.js"></script>
+<script type="module" src="press.js"></script>
+</body>
+</html>

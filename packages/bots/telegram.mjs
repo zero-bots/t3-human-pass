@@ -1,6 +1,6 @@
 // Telegram door bot. Someone asks to join, the bot sends one question, a receipt opens the door.
 // It asks for no wallet, photo or phone number, and forgets the answer once the person is in.
-//   TELEGRAM_BOT_TOKEN=... HUMAN_PASS_URL=http://127.0.0.1:8787 node packages/bots/telegram.mjs
+//   TELEGRAM_BOT_TOKEN=... YESPER_URL=http://127.0.0.1:8787 node packages/bots/telegram.mjs
 import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { verifyReceipt } from "../js/src/receipt.js";
@@ -29,7 +29,7 @@ export function createDoor({ api, publicKey, walletUrl, now = () => Date.now() /
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
-  const token = process.env.TELEGRAM_BOT_TOKEN, base = process.env.HUMAN_PASS_URL; if (!token || !base) throw new Error("Set TELEGRAM_BOT_TOKEN and HUMAN_PASS_URL.");
+  const token = process.env.TELEGRAM_BOT_TOKEN, base = process.env.YESPER_URL; if (!token || !base) throw new Error("Set TELEGRAM_BOT_TOKEN and YESPER_URL.");
   const api = async (method, body) => { const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }), j = await r.json(); if (!j.ok) throw new Error(`${method}: ${j.description}`); return j.result; };
   const door = createDoor({ api, publicKey: await (await fetch(`${base}/v1/public-key`)).json(), walletUrl: process.env.WALLET_URL || "https://t3.zerobots.network/wallet.html" });
   console.log("Door bot is running. Make it an admin with permission to add members, and turn on join requests.");
