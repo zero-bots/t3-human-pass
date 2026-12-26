@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Yesper paste check",
+  "version": "0.1.0",
+  "description": "Asks before you paste a wallet address, private key or recovery phrase into an AI chat. Nothing leaves your browser.",
+  "content_scripts": [{ "matches": ["https://chatgpt.com/*", "https://claude.ai/*", "https://gemini.google.com/*", "https://grok.com/*"], "js": ["paste.js"], "run_at": "document_start" }]
+}

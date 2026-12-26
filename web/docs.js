@@ -24,6 +24,19 @@ const h = await createGateway(), key = (await (await h(new Request("http://x/v1/
   const set = () => { const [m, p, b] = API[pick.value]; line.textContent = `${m} ${p}`; body.hidden = !b; body.value = b ? JSON.stringify(b, null, 2) : ""; }; pick.onchange = set;
   $("apit").append(el("p", { className: "mono", textContent: `Key: ${key}` }), pick, line, body, el("button", { className: "btn", textContent: "Send", onclick: async () => { const [m, p] = API[pick.value], t = performance.now(), r = await h(new Request("http://x" + p, { method: m, headers: { authorization: "Bearer " + key }, body: m === "GET" ? undefined : body.value })); out.textContent = `${r.status}, ${(performance.now() - t).toFixed(1)} ms\n${JSON.stringify(await r.json(), null, 2)}`; } }), out); set(); }
 
+/* words into code */
+$("ggo").onclick = async () => {
+  const t = $("gin").value.toLowerCase(), o = [], did = ["a human"], near = (re) => +(t.match(re)?.[1] ?? NaN);
+  const place = t.match(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\b/)?.[0]; if (place) { o.push(`place: "${place}"`); did.push(`the place ${place}`); }
+  const raw = near(/score[^0-9.]{0,30}(\d+)/); if (raw >= 0) { const l = [50, 70, 90].find((x) => x >= raw) ?? 90; o.push(`minScore: ${l}`); did.push(`a score of ${l} or more${l !== raw ? " (only 50, 70 and 90 are allowed)" : ""}`); }
+  const left = near(/(\d+) (?:more )?days?(?! old)/); if (left >= 0 && !/held|for the (past|last)|old/.test(t)) { o.push(`minDaysLeft: ${Math.min(30, left)}`); did.push(`${Math.min(30, left)} days left`); } else if (left >= 0) { o.push(`minAgeDays: ${left}`); did.push(`a pass held for ${left} days`); }
+  if (/recogni[sz]e|remember|same person|next time|visitor/.test(t)) { o.push("visitor: true"); did.push("a code to know them again"); }
+  const code = `import { connect } from "yesper";\nconst pass = await connect({ sandbox: true });\n\nconst r = await pass.ask("ada", {${o.length ? "\n  " + o.join(",\n  ") + ",\n" : ""}});\nif (r.ok) {\n  console.log("yes");\n} else {\n  console.log("no");\n}`;
+  $("gcode").textContent = code; const { connect } = await import("./lib/index.js"), pass = await connect({ sandbox: true });
+  const args = Object.fromEntries(o.map((x) => { const i = x.indexOf(": "); return [x.slice(0, i), JSON.parse(x.slice(i + 2))]; }));
+  const r = await pass.ask("ada", args); $("gsay").textContent = `I read: ${did.join(", ")}. Ada gets ${r.ok ? "yes" : "no"}.`;
+};
+
 /* permissions you can press */
 { const who = ["You", "Issuer", "Allowed agent", "Anyone else"], rows = { issue: ["Only the issuer can write a pass, even about yourself.", 1, "Yes, if you allowed it. A new issuer key waits 48 hours first.", 2, "No. not_issuer.", 1, "No. Terminal 3 stops the call.", 1], check: ["Yes. Your own question isn’t limited or logged.", 0, "Not unless you also allow it to ask.", 1, "Yes, inside your limits. It hears true or false.", 0, "No. Terminal 3 stops the call.", 1], revoke: ["No. You delete with forget instead.", 1, "Yes, if you allowed it.", 0, "No. not_issuer.", 1, "No. Terminal 3 stops the call.", 1], forget: ["Yes. Pass, limits and log all go.", 0, "No. owner_only.", 1, "No. owner_only.", 1, "No. Terminal 3 stops the call.", 1], limit: ["Yes, for any of your agents.", 0, "No. owner_only.", 1, "No. It can’t raise its own limit.", 1, "No. Terminal 3 stops the call.", 1], overview: ["Yes. Everything held about you.", 0, "No. owner_only.", 1, "No. owner_only.", 1, "No. Terminal 3 stops the call.", 1] };
   const note = el("p", { className: "say", role: "status", textContent: "Pick a square." }), grid = el("div", { className: "pgrid" }, el("span"), ...who.map((w) => el("b", { textContent: w })));

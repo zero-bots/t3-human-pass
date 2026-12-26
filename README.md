@@ -51,6 +51,7 @@ bnb/            HumanGate.sol
 app/, lib/      the sign-up app
 web/, site/     the website and its built files (node web/build.mjs)
 examples/       a shop, a form, two strangers meeting
+extension/      warns before you paste a key or wallet into an AI chat
 scripts/        deploy and full testnet run
 ```
 

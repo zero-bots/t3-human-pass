@@ -86,6 +86,12 @@ console.log(r.ok, r.answers);
 ### A no is just a no
 You aren’t told whether a pass ran out, was revoked or never existed. If the person’s limits blocked the question, you get `refused` with a reason, and every answer is false.
 
+## Write it for me
+
+Say what you want in plain words. This page turns it into code and runs it with ada, a sample person. It’s a small word matcher, not an AI, so check what it made.
+What should it check?Write the code
+The code appears here.
+
 ## Know them next time
 
 Set `visitor` and you get a code that stays the same for this person at your place. Another shop gets a different one, and the two can’t be matched.
@@ -248,6 +254,10 @@ console.log(await pass.call("GET", "/v1/sealed/" + s.id));
 
 These run in the sandbox server. They aren’t part of the contract.
 
+## Make your own version
+
+The question, the answer and the receipt are written down in spec/ANSWER.md, with 1,543 steps to test against. Other projects can use the format without us.
+
 ## Claude, LangChain and others
 
 ### MCP
@@ -316,7 +326,7 @@ Written and tested locally. It isn’t deployed or audited, so don’t put money
 
 ## Use the real contract
 
-Same code, one change. You need a Terminal 3 agent key and a person who allowed your agent to call `check`.
+The same code with one change. You need a Terminal 3 agent key and a person who allowed your agent to call `check`.
 
 ```
 const pass = await connect({

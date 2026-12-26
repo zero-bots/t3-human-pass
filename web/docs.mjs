@@ -18,6 +18,8 @@ export const chapters = [
     `<h3>Mix rules</h3><p>Use <code>when</code> with <code>all</code>, <code>any</code> and <code>not</code>. It can only use answers you asked for.</p>`,
     { js: `${open}const r = await pass.ask("ada", {\n  minScore: 90,\n  minAgeDays: 2,\n  when: { any: ["min_score",\n                { all: ["verified_human", "min_age_days"] }] },\n});\nconsole.log(r.ok, r.answers);`, py: `${pyOpen}r = ask("ada", min_score=90, min_age_days=2,\n        when={"any": ["min_score",\n                      {"all": ["verified_human", "min_age_days"]}]})\nprint(r.ok, r.answers)`, http: http("/v1/ask", { user: "ada", rules: { min_score: 90, min_age_days: 2 }, when: { any: ["min_score", { all: ["verified_human", "min_age_days"] }] } }) },
     `<h3>A no is just a no</h3><p>You aren’t told whether a pass ran out, was revoked or never existed. If the person’s limits blocked the question, you get <code>refused</code> with a reason, and every answer is false.</p>`]],
+  ["write", "Write it for me", [
+    `<p>Say what you want in plain words. This page turns it into code and runs it with <b>ada</b>, a sample person. It’s a small word matcher, not an AI, so check what it made.</p><div class="pane" id="gen"><label class="field">What should it check?<input id="gin" value="a human with a score of at least 70 and a pass for 7 more days, at shop.example, and recognise them next time"></label><button class="btn" id="ggo">Write the code</button><p class="say" id="gsay" role="status"></p><pre class="out" id="gcode">The code appears here.</pre></div>`]],
   ["visitor", "Know them next time", [
     `<p>Set <code>visitor</code> and you get a code that stays the same for this person at your place. Another shop gets a different one, and the two can’t be matched.</p><canvas class="fig" data-fig="codes" role="img" aria-label="One person, two shops, two unrelated codes"></canvas>`,
     { js: `${open}const a = await pass.ask("ada", { place: "a.example", visitor: true });\nconst b = await pass.ask("ada", { place: "b.example", visitor: true });\nconsole.log(a.visitor);\nconsole.log(b.visitor);`, py: `${pyOpen}a = ask("ada", place="a.example", visitor=True)\nb = ask("ada", place="b.example", visitor=True)\nprint(a.visitor)\nprint(b.visitor)`, http: http("/v1/ask", { user: "ada", place: "a.example", visitor: true }) }]],
@@ -48,6 +50,8 @@ export const chapters = [
     `<p>Three ways to ask that give away even less.</p>`,
     { js: `${open}// Both or nothing\nconsole.log(await pass.call("POST", "/v1/mutual", { a: "ada", b: "bo" }));\n\n// Only a count, five people or more\nconst users = ["ada", "bo", "cy", "dee", "someone"];\nconsole.log(await pass.call("POST", "/v1/ask-group", { users }));\n\n// Fixed now, readable later\nconst open_at = Math.floor(Date.now() / 1000) + 2;\nconst s = await pass.call("POST", "/v1/sealed", { user: "ada", open_at });\nconsole.log(await pass.call("GET", "/v1/sealed/" + s.id));\nawait new Promise((r) => setTimeout(r, 2500));\nconsole.log(await pass.call("GET", "/v1/sealed/" + s.id));` },
     `<p>These run in the sandbox server. They aren’t part of the contract.</p>`]],
+  ["spec", "Make your own version", [
+    `<p>The question, the answer and the receipt are written down in <a href="${REPO}/blob/main/spec/ANSWER.md">spec/ANSWER.md</a>, with 1,543 steps to test against. Other projects can use the format without us.</p>`]],
   ["tools", "Claude, LangChain and others", [
     `<h3>MCP</h3><p>Claude and other MCP clients can ask directly.</p>`,
     { run: false, js: `{\n  "mcpServers": {\n    "yesper": {\n      "command": "node",\n      "args": ["/path/to/t3-human-pass/packages/js/bin/cli.js", "mcp"]\n    }\n  }\n}` },
@@ -63,7 +67,7 @@ export const chapters = [
     { run: false, js: `function claim(HumanGate.Answer calldata a, bytes calldata sig) external {\n    (bytes32 visitor, ) = gate.use(a, sig, msg.sender);\n    require(!claimed[visitor], "already claimed");\n    claimed[visitor] = true;\n    // …\n}` },
     `<p>Written and tested locally. It isn’t deployed or audited, so don’t put money behind it.</p>`]],
   ["live", "Use the real contract", [
-    `<p>Same code, one change. You need a Terminal 3 agent key and a person who allowed your agent to call <code>check</code>.</p>`,
+    `<p>The same code with one change. You need a Terminal 3 agent key and a person who allowed your agent to call <code>check</code>.</p>`,
     { run: false, js: `const pass = await connect({\n  t3n: {\n    apiKey: process.env.T3N_AGENT_API_KEY,\n    contractId: "z:52928ef6…:pass",\n    env: "testnet",\n  },\n});\nconst r = await pass.ask(personDid, { minScore: 70 });` },
     `<p>The contract on testnet is version 0.1. It takes <code>minScore</code> and <code>hasPass</code>. Anything else throws an error that says so, until 0.2 is deployed.</p>`]],
   ["api", "HTTP API", [
