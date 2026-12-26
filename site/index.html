@@ -1,338 +1,206 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<title>Human Pass on Terminal 3</title>
+<meta name="claude:search" content="Website for Human Pass, a private yes or no credential for AI agents on Terminal 3. Visitors move a magnifying glass over a pass card, run a simulated contract, and read the live status. Security-print look: fine guilloche lines on pale paper with lilac and dark ink bands.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Human Pass on Terminal 3 · ZeroBots</title>
-<meta name="description" content="A private 'real human' pass on Terminal 3's T3N. ZeroBots issues it from on-chain proof on BNB Chain; any AI agent you allow gets a yes or no, never your wallet.">
-<meta name="color-scheme" content="dark light">
-<meta property="og:title" content="Human Pass on Terminal 3 · ZeroBots">
-<meta property="og:description" content="Agents learn one bit: is a real human behind this account? Built on Terminal 3's T3N.">
-<meta property="og:image" content="https://t3.zerobots.network/assets/demo-poster.jpg">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://t3app.zerobots.network; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="AI agents can ask if you're human. They learn yes or no, never your wallet, score or name. Built on Terminal 3.">
+<meta property="og:title" content="Human Pass on Terminal 3">
+<meta property="og:description" content="An agent asks if you're human. It learns yes or no.">
+<meta property="og:image" content="https://t3.zerobots.network/assets/share-1.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/logo-a.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/space-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(){var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t})()</script>
+<link rel="preload" href="fonts/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-display:swap}
-:root{--bg:#0A0C0F;--bg2:#0E1115;--card:#12161B;--line:#232933;--fg:#F2F4F7;--dim:#9AA3AF;--lime:#C6FF3D;--lime-ink:#0B0D10;--coral:#FF6B6B;--grid:rgba(255,255,255,.035);--shadow:0 20px 60px rgba(0,0,0,.45)}
-[data-theme=light]{--bg:#F6F7F4;--bg2:#ECEEE8;--card:#FFFFFF;--line:#DADDD5;--fg:#0E1115;--dim:#545B66;--lime:#4E7A00;--lime-ink:#FFFFFF;--coral:#C9302C;--grid:rgba(0,0,0,.045);--shadow:0 16px 40px rgba(0,0,0,.08)}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:76px}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 "Space Grotesk",system-ui,sans-serif;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:48px 48px}
-a{color:var(--lime)}
-code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.82em;overflow-wrap:anywhere}
-.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
-section{padding:72px 0;border-top:1px solid var(--line)}
-h1{font-size:clamp(36px,5vw,58px);line-height:1.04;letter-spacing:-.02em;margin:0 0 20px}
-h2{font-size:clamp(28px,3.4vw,42px);line-height:1.1;letter-spacing:-.01em;margin:0 0 14px}
-h3{font-size:20px;margin:0 0 8px}
-p{margin:0 0 12px}
-ul,ol{margin:0;padding-left:20px}li{margin-bottom:8px}
-.lead{font-size:clamp(18px,1.6vw,21px);color:var(--dim);max-width:720px}
-.dim{color:var(--dim)}.lime{color:var(--lime)}
-.eyebrow{font:500 13px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--lime);margin-bottom:14px}
-nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav.top .wrap{display:flex;align-items:center;gap:12px;height:64px;position:relative}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--fg);text-decoration:none;white-space:nowrap;min-width:0}
-.brand img{width:32px;height:32px}
-.links{display:flex;gap:18px;margin-left:auto}
-.links a{color:var(--dim);text-decoration:none;font-size:15px}
-.links a:hover{color:var(--fg)}
-.iconbtn{background:none;border:1px solid var(--line);color:var(--fg);border-radius:10px;height:40px;min-width:40px;cursor:pointer;font:inherit;font-size:16px}
-#menu{display:none}
-@media (max-width:900px){.links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 24px 16px}.links.open{display:flex}.links a{padding:10px 0;font-size:17px}#menu{display:block;margin-left:auto}}
-@media (max-width:420px){.brand .sub{display:none}}
-.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:700;text-decoration:none;background:var(--lime);color:var(--lime-ink);border:1px solid var(--lime)}
-.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
-.chip{display:inline-block;font:700 12px/1.2 "JetBrains Mono",monospace;padding:6px 10px;border-radius:99px;border:1px solid var(--line);letter-spacing:.03em}
-.chip-lime{background:#C6FF3D;color:#0B0D10;border-color:#C6FF3D}
-.chip-coral{background:#FF6B6B;color:#0B0D10;border-color:#FF6B6B}
-.chip-demo{border:1px dashed var(--coral);color:var(--coral)}
-:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
-.grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
-.grid2>*{min-width:0}
-.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}
-@media (max-width:900px){.grid2{grid-template-columns:1fr;gap:28px}}
-.hero{padding:72px 0 80px;border-top:0}
-.pass{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:var(--shadow)}
-.pass .row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
-.ask .yes{display:inline-block;margin:4px 0;line-height:1.4}
-.ask{margin-top:18px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;font:14px/1.7 "JetBrains Mono",monospace}
-.yes{display:inline-block;background:#C6FF3D;color:#0B0D10;border-radius:6px;padding:0 8px;font-weight:700}
-.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
-@media (max-width:700px){.compare{grid-template-columns:1fr}}
-.compare pre{margin:12px 0 0;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px;font:13.5px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;counter-reset:s;margin-top:26px}
-.flow .card{position:relative;padding-top:56px}
-.flow .card::before{counter-increment:s;content:counter(s);position:absolute;top:20px;left:22px;width:26px;height:26px;border-radius:50%;background:#C6FF3D;color:#0B0D10;display:grid;place-items:center;font-weight:700;font-size:14px}
-.flow .who{font:12px "JetBrains Mono",monospace;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
-@media (max-width:1000px){.flow{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.flow{grid-template-columns:1fr}}
-.tbl{width:100%;border-collapse:collapse;font-size:15px}
-.tbl th,.tbl td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-.tbl tr:last-child td{border-bottom:0}
-.tbl th{color:var(--dim);font-weight:500;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
-.scroll{overflow-x:auto}
-.ok{color:var(--lime);font-weight:700}.no{color:var(--coral);font-weight:700}
-.sim{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.sim button{font:inherit;font-size:15px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--fg);cursor:pointer}
-.sim button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
-#out{margin:0;min-height:96px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.6 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:18px}
-.stat b{display:block;font-size:46px;line-height:1.1;letter-spacing:-.02em}
-.stat small{color:var(--dim);font-size:14px;display:block}
-details{border-bottom:1px solid var(--line);padding:16px 0}
-summary{cursor:pointer;font-weight:700;font-size:18px}
-details p{margin-top:10px;color:var(--dim)}
-pre.code{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto;font:14px/1.65 "JetBrains Mono",monospace;margin:0}
-video{width:100%;border-radius:18px;border:1px solid var(--line);display:block;background:#000;margin-top:20px}
-footer{border-top:1px solid var(--line);padding:40px 0 60px;color:var(--dim);font-size:15px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between}
+@font-face{font-family:Bricolage;src:url(fonts/bricolage-grotesque-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Bricolage;src:url(fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--paper:#EDF1EA;--card:#F9FBF6;--ink:#14201B;--dim:#4C5B53;--line:#C9D5C9;--lilac:#CDBEFF;--moss:#246B4C;--no:#B53A28}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 18px/1.55 Bricolage,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1.5px}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--moss);outline-offset:3px}
+code,pre{font-family:Plex,ui-monospace,monospace;font-size:.86em}code{overflow-wrap:anywhere}
+.in{width:min(1240px,100% - 48px);margin-inline:auto}
+h1,h2,h3{font-weight:700;letter-spacing:-.03em;line-height:1.04;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,5.6vw,80px)}h2{font-size:clamp(34px,4.2vw,58px)}h3{font-size:24px;line-height:1.2;letter-spacing:-.015em}
+p{margin:0}.lead{font-size:clamp(19px,1.6vw,22px);color:var(--dim);max-width:34em;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:14px;border:2px solid var(--ink);background:var(--ink);color:var(--card);font-weight:700;text-decoration:none}
+.btn.alt{background:none;color:var(--ink)}.btn:hover{background:var(--lilac);color:var(--ink)}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:30;background:var(--card);padding:12px}
+
+nav{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line)}
+nav .in{display:flex;align-items:center;gap:26px;height:68px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:22px;letter-spacing:-.02em;text-decoration:none;margin-right:auto}.brand img{width:36px;height:36px}
+nav a:not(.brand){text-decoration:none;font-size:16px;padding:10px 0}nav a:not(.brand):hover{text-decoration:underline}
+#prog{position:absolute;left:0;bottom:-3px;width:100%;height:5px}
+
+.hero{position:relative;overflow:hidden}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center;min-height:min(760px,calc(100vh - 68px));padding-block:56px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.stage{position:relative}#card{width:100%;aspect-ratio:1.16;display:block;touch-action:pan-y;cursor:none}
+.hint{text-align:center;color:var(--dim);font-size:16px;margin-top:6px}
+
+.band{padding-block:104px}
+.lil{background:var(--lilac)}.dark{background:var(--ink);color:var(--card)}.dark .lead,.dark small{color:#B4C4BA}
+.lil .lead{color:#342C52}
+
+/* sandbox */
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:44px}
+.pane{background:var(--card);border-radius:26px;padding:30px}
+#mini{width:100%;aspect-ratio:2;display:block}
+.role{display:grid;grid-template-columns:86px 1fr;gap:14px;align-items:start;padding:16px 0;border-top:1px solid var(--line)}
+.role b{padding-top:10px}.role div{display:flex;flex-wrap:wrap;gap:8px}
+.k{min-height:46px;padding:0 16px;border-radius:11px;border:2px solid var(--ink);background:none;font-weight:700;font-size:16px}.k:hover{background:var(--lilac)}.k:active{transform:scale(.97)}
+.k.on{background:var(--ink);color:var(--card)}
+.ruler{display:flex;align-items:center;gap:8px;font-size:16px}.ruler select{min-height:46px;border-radius:11px;border:2px solid var(--line);background:none;padding:0 10px;font-size:16px}
+.logp{display:flex;flex-direction:column}
+.logh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+#log{list-style:none;margin:0;padding:0;flex:1;overflow-y:auto;max-height:486px;scrollbar-width:none}#log::-webkit-scrollbar{display:none}
+#log li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:14px 0;border-top:1px solid var(--line);animation:in .3s}
+#log b{font-weight:700}#log code{grid-column:1/-1;color:var(--dim)}
+.tag{font-weight:700;border-radius:99px;padding:3px 14px;background:#D8EBDD;height:fit-content;white-space:nowrap}.tag.no{background:#F6DAD3;color:var(--no)}.tag.yes{background:linear-gradient(90deg,#BFF3D2,#C9D4FF 45%,#F3CBEF 75%,#FFE6B0)}
+.note{font-size:16px;margin-top:18px}
+@keyframes in{from{opacity:0;transform:translateY(-8px)}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:72px;margin-top:30px}
+.stick{position:sticky;top:110px;height:min(560px,calc(100vh - 150px));display:grid;place-items:center}#rose{width:min(100%,540px);aspect-ratio:1}
+ol.s{list-style:none;padding:0;margin:0}ol.s li{min-height:58vh;display:flex;flex-direction:column;justify-content:center;opacity:.32;transition:opacity .35s}ol.s li.cur{opacity:1}
+ol.s h3{font-size:clamp(30px,3vw,42px);letter-spacing:-.03em}ol.s p{font-size:20px;color:var(--dim);margin-top:14px;max-width:26em}
+.who{font-weight:700;color:var(--moss);margin-bottom:8px}
+
+.two{display:grid;grid-template-columns:.85fr 1.15fr;gap:72px;align-items:start}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:700}th,td{padding:17px 16px 17px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700}
+.y{color:var(--moss);font-weight:700}.n{color:var(--no)}
+td.me,th.me{background:var(--card);padding-left:18px}
+.src{font-size:16px;color:var(--dim);margin-top:18px}
+
+.stat{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:48px;margin-top:52px;align-items:end}
+.stat b{display:block;font-size:clamp(56px,7vw,104px);line-height:.95;letter-spacing:-.05em}.stat div:first-child b{font-size:clamp(130px,19vw,280px);line-height:.78;color:var(--lilac)}.stat small{display:block;font-size:17px;margin-top:16px;max-width:22em;min-height:4.7em}
+.st{list-style:none;padding:0;margin:64px 0 0;border-top:1px solid #3B4B43}.st li{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:20px 0;border-bottom:1px solid #3B4B43}.st b{color:var(--lilac)}
+
+.code{position:relative;background:var(--ink);color:#DDE6DF;border-radius:22px;padding:30px}.code pre{margin:0;overflow-x:auto;line-height:1.7}.code button{position:absolute;top:16px;right:16px;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--lilac);color:var(--ink);font-weight:700}
+.code+.code{margin-top:16px}
+video{width:100%;aspect-ratio:16/9;border-radius:22px;display:block;background:var(--ink);margin-top:36px}
+details{border-top:1px solid var(--line);padding:20px 0}details:last-child{border-bottom:1px solid var(--line)}summary{font-weight:700;font-size:21px;cursor:pointer;min-height:32px;padding-left:26px;text-indent:-26px}details p{color:var(--dim);margin:10px 0 0 26px;max-width:40em}
+footer{background:var(--ink);color:var(--card);padding:72px 0 48px}.foot{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:48px}.foot a:not(.brand){display:block;padding:8px 0;width:fit-content}.foot p{color:#B4C4BA;max-width:26em;margin-top:14px}
+@media(max-width:960px){nav a.t{display:none}.hero .in,.lab,.two,.stat,.foot{grid-template-columns:1fr;gap:36px}.hero .in{padding-block:36px 48px;min-height:0}.band{padding-block:72px}.lab{gap:16px}
+.steps{grid-template-columns:1fr;gap:0}.stick{top:68px;height:38vh;background:var(--paper);z-index:2}#rose{width:auto;height:100%}ol.s li{min-height:46vh;justify-content:flex-start;padding-top:28px}}
+@media(max-width:560px){.in{width:calc(100% - 36px)}.pane{padding:20px;border-radius:20px}.role{grid-template-columns:1fr;gap:6px}.role b{padding:0}.st li{grid-template-columns:1fr;gap:4px}.stat small{min-height:0}th,td{padding:12px 8px 12px 0;font-size:15px}td.me,th.me{padding-left:8px}.acts .btn{width:100%}.code{padding:70px 18px 20px}.k{padding:0 13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<nav class="top" aria-label="Main">
- <div class="wrap">
-  <a class="brand" href="#top"><img src="assets/logo-a.svg" alt="">Human Pass <span class="dim sub" style="font-weight:400">on Terminal 3</span></a>
-  <div class="links" id="links">
-   <a href="#how">How it works</a><a href="#proof">Proof</a><a href="#traction">Traction</a><a href="#dev">Developers</a><a href="#faq">FAQ</a><a href="https://github.com/zero-bots/t3-human-pass">GitHub</a><a href="https://t3app.zerobots.network">Sign-up</a>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div class="in"><a class="brand" href="#top"><img src="assets/logo-a.svg" alt="">Human Pass</a><a class="t" href="#how">How it works</a><a class="t" href="#status">Status</a><a class="t" href="#build">Developers</a><a href="https://x.com/zero_bots">X</a><a href="https://t.me/zerobots_chat">Telegram</a></div><canvas id="prog" aria-hidden="true"></canvas></nav>
+<main id="main">
+<section class="hero" id="top"><canvas id="bg" aria-hidden="true"></canvas><div class="in">
+ <div><h1>An agent asks if you’re human. It learns yes or no.</h1>
+ <p class="lead">Your wallet, score and history stay sealed inside a contract on Terminal 3. An agent you allow gets the answer and nothing else.</p>
+ <div class="acts"><a class="btn" href="#try">Try it here</a><a class="btn alt" href="#video">Watch the video</a></div></div>
+ <div class="stage"><canvas id="card" role="img" aria-label="A pass card. The wallet, score and name are covered by a woven security pattern. Only a seal reading YES can be read."></canvas><p class="hint">Move the glass over the card. Try to read the wallet.</p></div>
+</div></section>
+
+<section class="band lil" id="try"><div class="in">
+ <h2>Play every side of it</h2>
+ <p class="lead">Be the person, the issuer and the agent. The rules below are the ones in our contract, running as a simulation in your browser with a sample pass.</p>
+ <div class="lab">
+  <div class="pane"><canvas id="mini" role="img" aria-label="The sample pass and what the agent last learned"></canvas>
+   <div class="role"><b>You</b><div><button class="k" data-a="gi">Allow the issuer</button><button class="k" data-a="ga">Allow the agent</button><button class="k" data-a="fg">Delete my pass</button></div></div>
+   <div class="role"><b>Issuer</b><div><button class="k" data-a="is">Issue a pass</button><button class="k" data-a="rv">Revoke it</button></div></div>
+   <div class="role"><b>Agent</b><div><button class="k" data-a="ck">Ask “human?”</button><button class="k" data-a="ai">Try to issue</button><button class="k" data-a="rw">Try to read the wallet</button><label class="ruler">Score of at least<select id="min"><option>50</option><option selected>70</option><option>90</option></select></label></div></div>
+   <div class="role"><b>Time</b><div><button class="k" data-a="tm">Skip 31 days</button><button class="k" data-a="rs">Start over</button></div></div>
   </div>
-  <button class="iconbtn" id="menu" aria-expanded="false" aria-controls="links" aria-label="Open menu">☰</button>
-  <button class="iconbtn" id="theme" aria-label="Switch light or dark theme">◐</button>
+  <div class="pane logp"><div class="logh"><h3>What happened</h3><button class="k on" id="play">Replay the testnet run</button></div><ul id="log" aria-live="polite"></ul></div>
  </div>
-</nav>
-
-<main id="top">
-<section class="hero"><div class="wrap grid2">
- <div>
-  <div class="eyebrow">ZeroBots × Terminal 3 · T3N testnet</div>
-  <h1>Tell an AI agent a <span class="lime">real human</span> is behind the account. Nothing else.</h1>
-  <p class="lead">ZeroBots already checks which BNB Chain wallets are human. Human Pass turns that into a private credential inside Terminal 3's T3N. An agent you allow asks one question and gets <b>yes</b> or <b>no</b>. It never sees your wallet, your score or your name.</p>
-  <div class="btns"><a class="btn" href="#video">▶ Watch the demo</a><a class="btn ghost" href="https://t3app.zerobots.network">Sign-up page (waiting for credits)</a><a class="btn ghost" href="https://github.com/zero-bots/t3-human-pass">Code on GitHub</a><a class="btn ghost" href="#status">Status, honestly</a></div>
- </div>
- <div class="pass" role="img" aria-label="Example: the pass keeps wallet and score hidden; an agent's check returns three true values">
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><img src="assets/logo-a.svg" alt="" width="44" height="44"><div><b>Human Pass</b><br><span class="dim" style="font-size:14px">sealed inside T3N · contract 1280</span></div><span class="chip chip-demo" style="margin-left:auto">EXAMPLE</span></div>
-  <div class="row"><span class="dim">Wallet</span><span class="mono">hidden</span></div>
-  <div class="row"><span class="dim">HumanScore</span><span class="mono">hidden</span></div>
-  <div class="row" style="border:0"><span class="dim">Expires</span><span class="mono">30 days after issue</span></div>
-  <div class="ask"><span class="dim">agent → check()</span><br>verified_human: <span class="yes">true</span><br>min_score: <span class="yes">true</span><br>has_pass: <span class="yes">true</span></div>
- </div>
+ <p class="note">This page does not call Terminal 3. The replay follows the order and results we recorded on T3N testnet on 22 Dec 2026, with a developer test account.</p>
 </div></section>
 
-<section id="problem"><div class="wrap">
- <div class="eyebrow">The problem</div>
- <h2>Agents need to know “is there a human?”. Today they learn everything else too.</h2>
- <p class="lead">Airdrops, agent payments and online communities are flooded by bot farms. The usual fixes, KYC, wallet history or a reputation score, hand the full record to every app and agent that asks. One yes/no bit is all most of them need.</p>
- <div class="compare">
-  <div class="card"><span class="chip chip-coral">BEFORE</span><h3 style="margin-top:12px">What an agent usually gets</h3>
-<pre>wallet:   0x8f2c…41aa
-score:    71 / 100
-history:  312 txs, 14 protocols
-linked:   email, X handle</pre><p class="dim" style="margin-top:12px;font-size:14px">Illustration, not a real user.</p></div>
-  <div class="card"><span class="chip chip-lime">WITH HUMAN PASS</span><h3 style="margin-top:12px">What an agent gets</h3>
-<pre>verified_human: true
-min_score:      true
-has_pass:       true</pre><p class="dim" style="margin-top:12px;font-size:14px">Booleans only, computed inside T3N's TEE from a private map no agent can read.</p></div>
- </div>
+<section class="band" id="how"><div class="in">
+ <h2>From a wallet to one word</h2>
+ <div class="steps"><div class="stick"><canvas id="rose" aria-hidden="true"></canvas></div>
+ <ol class="s">
+  <li><span class="who">You</span><h3>Prove the wallet</h3><p>Sign a free message. If your wallet can’t sign, send an exact tiny amount of BNB to yourself. It never leaves your wallet.</p></li>
+  <li><span class="who">Issuer</span><h3>Read the chain</h3><p>ZeroBots looks up which bot checks that wallet has passed on BNB Chain. It only reads.</p></li>
+  <li><span class="who">Terminal 3</span><h3>Seal the pass</h3><p>The issuer writes the result into a private map inside a protected contract. It lasts 30 days.</p></li>
+  <li><span class="who">You</span><h3>Allow one agent</h3><p>You pick the agent. The only thing it may call is <code>check</code>.</p></li>
+  <li><span class="who">Agent</span><h3>Get the answer</h3><p>Three true or false values come back. The wallet and score stay where they are.</p></li>
+ </ol></div>
 </div></section>
 
-<section id="how"><div class="wrap">
- <div class="eyebrow">How it works</div>
- <h2>Five steps, one private bit</h2>
- <div class="flow">
-  <div class="card"><div class="who">User</div><h3>Prove the wallet</h3><p class="dim">Sign a link message, or for Binance Agentic Wallets, send an exact tiny amount to yourself. The money stays put.</p></div>
-  <div class="card"><div class="who">ZeroBots issuer</div><h3>Read the chain</h3><p class="dim">Reads the public, read-only <code>zerobots.network/api/human/&lt;wallet&gt;</code> on BNB Chain mainnet.</p></div>
-  <div class="card"><div class="who">T3N TEE</div><h3>Write the pass</h3><p class="dim">The issuer service calls <code>issue</code> for the user's <code>did:t3n</code>. Valid 30 days.</p></div>
-  <div class="card"><div class="who">User</div><h3>Grant an agent</h3><p class="dim">A named agent gets the <code>check</code> function and nothing else.</p></div>
-  <div class="card"><div class="who">Agent</div><h3>Ask</h3><p class="dim"><code>check</code> returns three booleans. <code>issue</code> is refused (403). After <code>revoke</code>, the answer is no.</p></div>
- </div>
+<section class="band" style="padding-top:0"><div class="in two">
+ <div><h2>Who can do what</h2><p class="lead">The contract knows who is asking and who they are asking about, so an agent can never write its own pass.</p></div>
+ <table><thead><tr><th>Action</th><th>You</th><th>Issuer</th><th>Allowed agent</th><th>Others</th></tr></thead><tbody>
+ <tr><td>Issue</td><td class="n">No</td><td class="y">If you allow it</td><td class="n">Refused, 403</td><td class="n">No</td></tr>
+ <tr><td>Revoke</td><td class="n">No</td><td class="y">If you allow it</td><td class="n">No</td><td class="n">No</td></tr>
+ <tr><td>Check</td><td class="y">Yes</td><td>Not needed</td><td class="y">Yes or no only</td><td class="n">No</td></tr>
+ <tr><td>Delete</td><td class="y">Your own pass</td><td class="n">No</td><td class="n">No</td><td class="n">No</td></tr></tbody></table>
 </div></section>
 
-<section id="replay"><div class="wrap grid2">
- <div>
-  <div class="eyebrow">Try the flow</div>
-  <h2>Replay the real testnet run <span class="chip chip-demo" style="vertical-align:middle">DEMO DATA</span></h2>
-  <p class="lead">These are the responses recorded on T3N testnet on 22 Dec 2026. The page does not call T3N from your browser.</p>
- </div>
- <div class="card">
-  <div class="sim" role="group" aria-label="Replay steps">
-   <button data-k="issue" aria-pressed="false">Issuer: issue</button><button data-k="check" aria-pressed="false">Agent: check</button><button data-k="agentIssue" aria-pressed="false">Agent: try issue</button><button data-k="revoke" aria-pressed="false">Issuer: revoke</button><button data-k="after" aria-pressed="false">Agent: check again</button>
-  </div>
-  <pre id="out" aria-live="polite">Pick a step.</pre>
- </div>
+<section class="band" style="padding-top:0"><div class="in">
+ <h2>Other ways to prove a human</h2>
+ <table style="margin-top:36px"><thead><tr><th></th><th>World ID</th><th>Self</th><th>Human Passport</th><th class="me">Human Pass</th></tr></thead><tbody>
+ <tr><td>You start with</td><td>An iris scan, for the strongest level</td><td>A passport or ID card</td><td>A set of credentials</td><td class="me">A BNB Chain wallet that passed ZeroBots checks</td></tr>
+ <tr><td>Tools for agents</td><td>AgentKit, in beta</td><td>Agent ID</td><td>Scoped permissions</td><td class="me">One contract call</td></tr>
+ <tr><td>Size today</td><td>Over 18 million people</td><td>We found no public count</td><td>Over 2.18 million accounts</td><td class="me">0 on Terminal 3 so far</td></tr></tbody></table>
+ <p class="src">Read in public sources in December 2026: <a href="https://bridgers.agency/en/blog/world-agentkit-proof-of-human">AgentKit</a>, <a href="https://blog.gobuy.ai/blog/world-proof-of-human-verified-agent-perks-evidence-layer-2026/">World numbers</a>, <a href="https://docs.self.xyz/docs/agent-id/overview/">Self</a>, <a href="https://passport.human.tech/blog/holonym-foundation-quarterly-update-q2-2026">Human Passport</a>.</p>
 </div></section>
 
-<section id="uses"><div class="wrap">
- <div class="eyebrow">Use cases</div>
- <h2>Anywhere an agent should only learn “human or not”</h2>
- <div class="cards" style="margin-top:24px">
-  <div class="card"><h3>Airdrops and quests</h3><p class="dim">A claim agent checks <code>verified_human</code> before paying out. Farms of fresh wallets get nothing, and real users don't hand over their history.</p></div>
-  <div class="card"><h3>Agent payments</h3><p class="dim">A merchant's agent accepts a paying agent only when a human stands behind it, without seeing whose wallet it is.</p></div>
-  <div class="card"><h3>Communities</h3><p class="dim">A Telegram or Discord gate bot asks one question at join time instead of collecting wallets and screenshots.</p></div>
- </div>
+<section class="band dark" id="status"><div class="in">
+ <h2>Where it stands</h2>
+ <div class="stat"><div><b id="users">0</b><small id="when">real users on Terminal 3, checked 26 Dec 2026. Our own test accounts are never counted.</small></div>
+ <div><b>158</b><small>wallets held a ZeroBots Human Pass on BNB Chain on 22 Dec 2026. None has a Terminal 3 pass yet.</small></div>
+ <div><b>1280</b><small>is our contract’s number on T3N testnet.</small></div></div>
+ <ul class="st"><li><b>Works</b><span>The full run on testnet: allow, issue, ask, refuse, revoke, ask again.</span></li>
+ <li><b>Tested by us</b><span>Signing up a brand-new account by email, on 22 Dec 2026.</span></li>
+ <li><b>Waiting</b><span>Public sign-up. Each new account must have 10,000 credits available, although about 440 are spent. We are waiting for Terminal 3 to add credits.</span></li>
+ <li><b>Not built</b><span>Holding your own key in the browser, and the move from testnet to production. Today we hold the account key for you.</span></li></ul>
 </div></section>
 
-<section id="arch"><div class="wrap">
- <div class="eyebrow">Architecture and permissions</div>
- <h2>Who can call what</h2>
- <p class="lead">The contract reads <code>tenant-context</code> to tell the user (<code>calling-user-did</code>) from the actual caller (<code>authenticated-did</code>). Only the configured issuer can write, and only for a user who granted it.</p>
- <div class="scroll card" style="margin-top:22px;padding:6px 14px">
- <table class="tbl">
-  <tr><th>Function</th><th>User</th><th>ZeroBots issuer</th><th>Granted agent</th><th>Anyone else</th></tr>
-  <tr><td><code>issue</code></td><td class="no">no</td><td class="ok">yes, if granted</td><td class="no">403</td><td class="no">no</td></tr>
-  <tr><td><code>revoke</code></td><td class="no">no</td><td class="ok">yes, if granted</td><td class="no">no</td><td class="no">no</td></tr>
-  <tr><td><code>check</code></td><td class="ok">yes</td><td class="dim">not needed</td><td class="ok">yes, booleans</td><td class="no">no</td></tr>
-  <tr><td><code>forget</code></td><td class="ok">yes, own pass</td><td class="no">no</td><td class="no">no</td><td class="no">no</td></tr>
- </table></div>
- <div class="cards" style="margin-top:16px">
-  <div class="card"><h3>Private maps</h3><p class="dim"><code>pass</code> and <code>config</code> are readable only by the <code>human-pass</code> contract.</p></div>
-  <div class="card"><h3>Activity log</h3><p class="dim">Every call records <code>caller_type</code>, <code>actor</code> and <code>on_behalf_of</code>, so per-user usage is provable even when our service pays.</p></div>
-  <div class="card"><h3>Rust TEE contract</h3><p class="dim">Pure rules in <code>logic.rs</code> with unit tests, adapted from Terminal-3/agent-vault-starter (Apache-2.0).</p></div>
- </div>
-</div></section>
-
-<section id="proof"><div class="wrap">
- <div class="eyebrow">Recorded testnet proof</div>
- <h2>A full run on T3N testnet, 22 Dec 2026</h2>
- <p class="lead">Contract <code>human-pass</code>, contract id <b>1280</b>, version 0.1.0. Organisation, issuer service and checker agent are separate identities.</p>
- <div class="scroll card" style="margin-top:22px;padding:6px 14px">
- <table class="tbl">
-  <tr><th>Step</th><th>Caller</th><th>Result</th></tr>
-  <tr><td>grant <code>issue</code>+<code>revoke</code>, grant <code>check</code></td><td>user DID</td><td>done</td></tr>
-  <tr><td><code>issue</code></td><td>issuer service</td><td class="mono">{"issued":true}</td></tr>
-  <tr><td><code>check</code></td><td>checker agent</td><td class="mono">verified_human: true · min_score: true · has_pass: true</td></tr>
-  <tr><td><code>issue</code></td><td>checker agent</td><td class="no">403, refused</td></tr>
-  <tr><td><code>revoke</code></td><td>issuer service</td><td class="mono">{"revoked":true}</td></tr>
-  <tr><td><code>check</code></td><td>checker agent</td><td class="mono">verified_human: false</td></tr>
- </table></div>
- <p class="dim" style="margin-top:12px;font-size:15px">The “user” in this run is the developer's own DID, a test, not a user.</p>
-</div></section>
-
-<section id="traction"><div class="wrap">
- <div class="eyebrow">Traction, real numbers only</div>
- <h2>Where we start, and where we are</h2>
- <div class="card" style="margin-top:22px">
-  <span class="chip">EXISTING USER BASE · ZEROBOTS ON BNB CHAIN, NOT TERMINAL 3</span>
-  <div class="stats">
-   <div class="stat"><b class="lime">158</b><small>Binance Agent ID wallets holding a ZeroBots Human Pass on BNB Chain mainnet</small></div>
-   <div class="stat"><b>122</b><small>on-chain check-ins by ZeroBots players</small></div>
-  </div>
-  <p class="dim" style="margin-top:14px;font-size:15px">Read from <a href="https://zerobots.network/judges">zerobots.network/judges</a> on 22 Dec 2026. These are the people Human Pass on Terminal 3 is built for; none of them has a T3N pass yet.</p>
- </div>
- <div class="card" style="margin-top:16px">
-  <span class="chip">TERMINAL 3 USAGE</span>
-  <div class="stats">
-   <div class="stat"><b id="live-passes">0</b><small>real users with a T3N Human Pass. Live count from <a href="https://t3app.zerobots.network/api/stats">t3app /api/stats</a>; developer test DIDs are never counted.</small></div>
-   <div class="stat"><b>0</b><small>calls in the signed T3N org usage report, last 24 h (22 Dec 2026)</small></div>
-   <div class="stat"><b>~7,800</b><small>testnet credits used by our own development DIDs since 12 Dec. Not users.</small></div>
-  </div>
- </div>
-</div></section>
-
-<section id="status"><div class="wrap">
- <div class="eyebrow">Status, honestly</div>
- <h2>What works, what is waiting</h2>
- <div class="cards" style="margin-top:22px">
-  <div class="card"><span class="chip chip-lime">WORKS · TESTNET</span><p class="dim" style="margin-top:12px">Contract registered, private maps created, issuer and agent set up. Full run: grant, issue, check = yes, agent issue refused, revoke, check = no.</p></div>
-  <div class="card"><span class="chip chip-lime">ONBOARDING VERIFIED · DEV TEST</span><p class="dim" style="margin-top:12px">On 22 Dec 2026 a developer test DID registered through Terminal 3 email verification, was funded by our org, granted our issuer and agent, got a pass, and the agent check said yes. A test by the developer, not a user.</p></div>
-  <div class="card"><span class="chip chip-coral">WAITING FOR CREDITS</span><p class="dim" style="margin-top:12px">A new user DID must have 10,000 credits available to grant (about 440 are actually used). Our org balance can't cover that yet, so the sign-up page at <a href="https://t3app.zerobots.network">t3app.zerobots.network</a> stays paused until Terminal 3 adds credits. Real users so far: 0.</p></div>
-  <div class="card"><span class="chip">NOT YET</span><p class="dim" style="margin-top:12px">Production (mainnet T3N) and self-custody sign-in from the browser. Today the user DID is custodial and the SDK runs on our server.</p></div>
- </div>
-</div></section>
-
-<section id="privacy"><div class="wrap grid2">
- <div><div class="eyebrow">Privacy and limits</div><h2>What we keep, what we don't</h2></div>
- <ul class="dim">
-  <li>The pass sits in a private map only the contract can read. Agents get booleans.</li>
-  <li>The wallet-to-DID link is verified once by the issuer and not stored.</li>
-  <li>For Agentic Wallet users the DID is custodial: ZeroBots derives one key per wallet and holds it. Users who want self-custody sign in with their own wallet instead.</li>
-  <li>A pass expires after 30 days; the issuer re-checks the chain to renew it.</li>
-  <li>Human Pass means “this wallet passed ZeroBots' checks”, not “this is a verified identity”.</li>
- </ul>
-</div></section>
-
-<section id="dev"><div class="wrap">
- <div class="eyebrow">Developer quickstart</div>
- <h2>Ask the question from your own agent</h2>
- <div class="grid2" style="align-items:start;margin-top:18px">
-<pre class="code">import { invoke, getNodeUrl, getContractVersion }
+<section class="band" id="build"><div class="in two">
+ <div><h2>Ask from your own agent</h2><p class="lead">You need a T3N testnet key and a person who has allowed your agent to call <code>check</code>.</p><div class="acts"><a class="btn" href="https://github.com/zero-bots/t3-human-pass">Open the code</a></div></div>
+ <div><div class="code"><button data-copy="c1">Copy</button><pre id="c1">import { invoke, getNodeUrl, getContractVersion }
   from "@terminal3/t3n-sdk";
 
 const contract_id = "z:52928ef6…:pass";
 const r = await invoke({
   baseUrl: getNodeUrl(),
-  apiKey: process.env.AGENT_API_KEY, // agent granted `check`
+  apiKey: process.env.AGENT_API_KEY,
   request: {
     contract_id,
     contract_version:
       await getContractVersion(getNodeUrl(), contract_id),
     function_name: "check",
-    pii_did: userDid,                 // the user who granted you
+    pii_did: userDid, // the person who allowed you
     input: { rules: { min_score: 70, has_pass: true } }
   }
 });
-// → { answers: { verified_human, min_score, has_pass } }</pre>
-  <div>
-   <p class="dim">Run the whole testnet flow yourself:</p>
-<pre class="code">git clone https://github.com/zero-bots/t3-human-pass
+// { answers: { verified_human, min_score, has_pass } }</pre></div>
+ <div class="code"><button data-copy="c2">Copy</button><pre id="c2">git clone https://github.com/zero-bots/t3-human-pass
 cd t3-human-pass && npm install
 npm test
-npx tsx scripts/e2e.ts --as-tenant</pre>
-   <p class="dim" style="margin-top:12px">You need your own T3N testnet key in <code>.env.local</code>. Never commit it.</p>
-  </div>
- </div>
+npx tsx scripts/e2e.ts --as-tenant</pre></div></div>
 </div></section>
 
-<section id="video"><div class="wrap">
- <div class="eyebrow">Demo</div>
- <h2>1:40 walkthrough</h2>
- <video controls preload="none" poster="assets/demo-poster.jpg"><source src="assets/demo.mp4" type="video/mp4">Your browser can't play this video. <a href="assets/demo.mp4">Download it</a>.</video>
-</div></section>
+<section class="band lil" id="video"><div class="in"><h2>The whole thing in 1:40</h2><video controls preload="none" poster="assets/demo-poster.jpg"><source src="assets/demo.mp4" type="video/mp4"></video></div></section>
 
-<section id="roadmap"><div class="wrap grid2">
- <div><div class="eyebrow">Roadmap</div><h2>Next</h2></div>
- <ol class="dim">
-  <li><b class="lime">Done:</b> user onboarding through Terminal 3 email verification, tested on a developer DID.</li>
-  <li><b class="lime">Next:</b> open sign-up to existing ZeroBots Human Pass holders once Terminal 3 adds credits.</li>
-  <li>Publish the signed T3N usage report on this page, daily.</li>
-  <li>A ready-made “is human?” agent for Telegram groups and airdrop claims.</li>
-  <li>Move from testnet to production once Terminal 3 confirms the grant setup.</li>
- </ol>
-</div></section>
-
-<section id="faq"><div class="wrap">
- <div class="eyebrow">FAQ</div>
- <h2>Questions</h2>
- <details><summary>Is this live for real users?</summary><p>Not yet. The contract and user onboarding are verified on T3N testnet; sign-ups open once Terminal 3 adds credits. Real users so far: 0.</p></details>
- <details><summary>What does an agent learn about me?</summary><p>Three booleans: verified_human, min_score and has_pass. Not your wallet, score, history or name.</p></details>
- <details><summary>Who decides I'm human?</summary><p>ZeroBots' on-chain checks on BNB Chain (Binance Agent ID plus Human Pass). The scoring formula is public on zerobots.network.</p></details>
- <details><summary>Can an agent fake or write a pass?</summary><p>No. The contract accepts issue only from the configured ZeroBots issuer, acting for a user who granted it. An agent trying it gets 403.</p></details>
- <details><summary>How do I remove my pass?</summary><p>Call forget on your own pass, or ask the issuer to revoke it. Removing an agent's grant stops it asking at all.</p></details>
-</div></section>
+<section class="band"><div class="in two"><h2>Questions</h2><div>
+ <details><summary>Can I use it today?</summary><p>You can try the simulation above and run the testnet code. Public sign-up is paused until Terminal 3 adds credits.</p></details>
+ <details><summary>What does an agent learn about me?</summary><p>Three true or false values: whether you passed as human, whether your score meets the level it asked for, and whether you hold a ZeroBots pass.</p></details>
+ <details><summary>Is this an identity check?</summary><p>No. It means a wallet passed ZeroBots’ checks. It doesn’t say who you are, and it isn’t KYC.</p></details>
+ <details><summary>Who holds my key?</summary><p>For now we hold the key of your Terminal 3 account, tied to your wallet. Holding it yourself is planned and not built.</p></details>
+ <details><summary>How do I stop an agent?</summary><p>Remove its permission and it can no longer ask. You can also ask us to revoke the pass, and then every agent hears no.</p></details>
+</div></div></section>
 </main>
-
-<footer><div class="wrap">
- <div><b style="color:var(--fg)">Human Pass on Terminal 3</b> · a ZeroBots project<br>Contract adapted from Terminal-3/agent-vault-starter (Apache-2.0).</div>
- <div><a href="https://zerobots.network">zerobots.network</a> · <a href="https://github.com/zero-bots/t3-human-pass">GitHub</a> · contact@zerobots.network</div>
-</div></footer>
-
-<script>
-const R={issue:'issuer -> issue(pii_did=user)\n{"issued":true,"expires_at":1800547789}',
-check:'agent -> check(pii_did=user)\n{"answers":{"has_pass":true,"min_score":true,"verified_human":true}}',
-agentIssue:'agent -> issue(pii_did=user)\nHTTP 403: the agent was only granted "check"',
-revoke:'issuer -> revoke(pii_did=user)\n{"revoked":true}',
-after:'agent -> check(pii_did=user)\n{"answers":{"verified_human":false}}'};
-document.querySelectorAll('.sim button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.sim button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.getElementById('out').textContent='[DEMO DATA, recorded on T3N testnet]\n'+R[b.dataset.k]});
-const L=document.getElementById('links'),M=document.getElementById('menu');
-M.onclick=()=>{const o=L.classList.toggle('open');M.setAttribute('aria-expanded',o)};
-L.querySelectorAll('a').forEach(a=>a.onclick=()=>{L.classList.remove('open');M.setAttribute('aria-expanded',false)});
-fetch("https://t3app.zerobots.network/api/stats").then(r=>r.json()).then(j=>{document.getElementById("live-passes").textContent=j.passes}).catch(()=>{});
-document.getElementById('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('theme',t)};
-</script>
+<footer><div class="in foot"><div><a class="brand" href="#top"><img src="assets/logo-a.svg" alt="">Human Pass</a><p>A ZeroBots project on Terminal 3. The contract is adapted from Terminal-3/agent-vault-starter (Apache-2.0).</p></div>
+<div><a href="https://github.com/zero-bots/t3-human-pass">GitHub</a><a href="https://t3app.zerobots.network">Sign-up page</a><a href="https://zerobots.network">ZeroBots</a></div>
+<div><a href="https://x.com/zero_bots">X</a><a href="https://t.me/zerobots_chat">Telegram</a><a href="mailto:contact@zerobots.network">contact@zerobots.network</a></div></div></footer>
+<script src="pass.js"></script>
 </body>
 </html>
