@@ -6,6 +6,8 @@ Yesper is a private pass on Terminal 3. ZeroBots checks a wallet on BNB Chain an
 
 [Site](https://t3.zerobots.network) · [Docs](https://t3.zerobots.network/docs.html) · [Every claim and how to check it](https://t3.zerobots.network/proof.html)
 
+<p align="center"><img src="docs/shots/yesper-cover.gif" width="800" alt="An agent asks if you are human. It learns yes or no."></p>
+
 ## Try it in a minute
 
 Needs Node 20 or newer. No account and no key.

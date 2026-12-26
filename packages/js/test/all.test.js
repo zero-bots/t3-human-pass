@@ -3,7 +3,10 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { Engine, logIntact, DAY } from "../src/engine.js";
-import { connect, limitFromWords, ruleWords, logWords, reviewRequest, unusual, verifyReceipt, toSdJwt, readSdJwt, keepAsking } from "../src/index.js";
+import { connect, limitFromWords, ruleWords, logWords, reviewRequest, unusual, verifyReceipt, toSdJwt, readSdJwt, keepAsking, askOrUnsure, trustLevel, companyLimits, offboard, renewReminder, askIssuers, issuerScore, humanPassport, holdsToken, cosign, bothSigned, recheckReason } from "../src/index.js";
+import { newKeys } from "../src/receipt.js";
+import { busy, freeSlots } from "../../../examples/meeting-agent.mjs";
+import { watcher } from "../../bots/alert.mjs";
 import { createGateway } from "../src/gateway.js";
 import { createGate, fetchAsHuman, next } from "../src/gate.js";
 
@@ -41,7 +44,7 @@ test("receipts: place, time, tampering, SD-JWT", async () => {
   await assert.rejects(verifyReceipt(r.receipt, key, { now: Date.now() / 1000 + 601 }), { code: "bad_receipt" });
   const [a, b, c] = r.receipt.split("."), forged = JSON.parse(Buffer.from(b, "base64url")); forged.place = "b.example";
   await assert.rejects(verifyReceipt([a, Buffer.from(JSON.stringify(forged)).toString("base64url"), c].join("."), key), { code: "bad_receipt" });
-  assert.ok(!JSON.stringify(forged).includes("ada"));
+  assert.doesNotMatch(JSON.stringify(forged), /\bada\b/); // whole word: "ada" can turn up inside a hex hash
   const { newKeys } = await import("../src/receipt.js"), k = await newKeys(), sd = await toSdJwt({ answers: "min_score=true,verified_human=true", place: "a.example", expires: Date.now() / 1000 + 60 }, k.privateJwk);
   assert.deepEqual(await readSdJwt(sd.present("verified_human"), k.publicJwk, { place: "a.example" }), { verified_human: true });
   await assert.rejects(readSdJwt(sd.present("verified_human"), k.publicJwk, { place: "b.example" }));
@@ -70,7 +73,7 @@ test("gateway: permission requests, group, mutual, sealed, revoke event", async 
   assert.deepEqual(await call("POST", "/v1/ask-group", { users: ["ada", "bo", "cy", "dee", "x"], place: "eat.example" }), { asked: 5, humans: 1 });
   assert.deepEqual(await call("POST", "/v1/mutual", { a: "ada", b: "bo", place: "eat.example" }), { both: false });
   const s = await call("POST", "/v1/sealed", { user: "ada", place: "eat.example", open_at: now + 60 }); assert.equal((await call("GET", `/v1/sealed/${s.id}`)).open, false); now += 61; assert.equal((await call("GET", `/v1/sealed/${s.id}`)).ok, true);
-  await call("POST", "/v1/me/ada", { revoke: true }); assert.equal(sent[0].type, "pass.revoked"); assert.ok(!JSON.stringify(sent).includes("ada")); assert.equal((await p.ask("ada", { place: "eat.example" })).ok, false);
+  await call("POST", "/v1/me/ada", { revoke: true }); assert.equal(sent[0].type, "pass.revoked"); assert.doesNotMatch(JSON.stringify(sent), /\bada\b/); assert.equal((await p.ask("ada", { place: "eat.example" })).ok, false);
 });
 
 test("bad HTTP input never becomes a 500", async () => {
@@ -97,4 +100,46 @@ test("command line and MCP", async () => {
   const [a, b, d, m] = await Promise.all([run(["ask", "ada", "--score", "70"]), run(["agent", "Shopper"]), run(["doctor"]), run(["mcp"], ['{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}', '{"jsonrpc":"2.0","method":"notifications/initialized"}', '{"jsonrpc":"2.0","id":2,"method":"tools/list"}', '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"ask_human","arguments":{"user":"ada","minScore":70}}}'].join("\n") + "\n")]);
   assert.match(a.out, /^YES/); assert.match(b.out, /4\. Asked the question: YES/); assert.equal(d.code, 0, d.out);
   const lines = m.out.trim().split("\n").map((x) => JSON.parse(x)); assert.equal(lines.length, 3); assert.equal(JSON.parse(lines[2].result.content[0].text).ok, true);
+});
+
+test("presence, messages, guardian and guest passes", async () => {
+  let now = 1_800_000_000; const h = await createGateway({ clock: () => now }), p = await connect({ url: "http://x", fetch: (u, o) => h(new Request(u, o)) }), c = p.call, me = (id, b = {}) => c("POST", `/v1/me/${id}`, b);
+  assert.equal((await c("POST", "/v1/presence", { user: "bo" })).state, "no");
+  const a = await c("POST", "/v1/presence", { user: "ada" }), late = await c("POST", "/v1/presence", { user: "ada" }); assert.equal((await me("ada")).presence.length, 2);
+  await me("ada", { presence: a.id, here: true }); assert.equal((await c("GET", `/v1/presence/${a.id}`)).state, "here");
+  now += 121; assert.equal((await c("GET", `/v1/presence/${late.id}`)).state, "no"); await assert.rejects(me("ada", { presence: late.id, here: true }), { code: "not_found" });
+  const r = await p.ask("ada", { place: "s" }), m = await c("POST", "/v1/reports", { receipt: r.receipt, message: "Your agent sent 40 orders." }); assert.deepEqual(Object.keys(m).sort(), ["delivered", "id"]);
+  await assert.rejects(c("POST", "/v1/reports", { receipt: r.receipt, message: "x" }, (await c("POST", "/v1/keys", {})).key), { code: "bad_receipt" });
+  await me("ada", { reply_to: m.id, text: "Stopped it." }); assert.equal((await c("GET", `/v1/reports/${m.id}`)).reply, "Stopped it.");
+  await me("ada", { guardian: "bo" }); await assert.rejects(me("ada", { guardian: null }), { code: "owner_only" }); const q = await p.request("ada", { purpose: "book", days: 2, per_day: 2 });
+  assert.equal((await me("ada", { answer_request: q.id, allow: true })).state, "waiting_guardian"); await assert.rejects(me("cy", { guard_request: q.id, allow: true }), { code: "not_found" });
+  assert.ok(!("pass" in (await me("bo")).to_guard[0])); await me("bo", { guard_request: q.id, allow: true }); assert.equal((await c("GET", `/v1/requests/${q.id}`)).state, "allowed");
+  await me("dee", { guest: true }); assert.equal((await p.ask("dee")).ok, true); assert.equal((await p.ask("dee", { minScore: 70 })).ok, false); now += DAY; assert.equal((await p.ask("dee")).ok, false);
+});
+
+test("company, trust, reminder and unsure", async () => {
+  const E = new Engine(), now = 1_800_000_000; E.state.config.issuer = "i"; E.call({ user: "co", caller: "i", now }, "issue", { human: true, score: 90, has_pass: true });
+  for (const l of companyLimits("mia", ["bot1", "bot2"])) E.call({ user: "co", caller: "co", now }, "limit", l);
+  const ask = (a) => E.call({ user: "co", caller: a, now }, "check"); assert.equal(ask("bot1").ok, true); E.call({ user: "co", caller: "co", now }, "limit", offboard("mia")); assert.equal(ask("bot1").refused, "parent_ended"); assert.equal(ask("bot2").refused, "parent_ended");
+  const log = (n, bad) => Array.from({ length: n }, (_, i) => ({ agent: "a", at: i * DAY, result: i === bad ? "daily_limit" : "yes" })); assert.equal(trustLevel(log(1), "a").level, 0); assert.equal(trustLevel(log(15), "a").level, 3); assert.equal(trustLevel(log(15, 13), "a").level, 0);
+  assert.match(renewReminder(now), /BEGIN:VEVENT\r\nUID/); assert.equal(await askOrUnsure(async () => ({ ok: true })), "yes"); assert.equal(await askOrUnsure(async () => { throw new Error("down"); }), "unsure"); assert.equal(await askOrUnsure(() => new Promise(() => {}), { timeoutMs: 5 }), "unsure");
+});
+
+test("several issuers, two keys, and when to check again", async () => {
+  const I = (id, f) => ({ id, ask: f }), y = I("a", async () => true), n = I("b", async () => false), down = I("c", async () => { throw new Error("x"); });
+  assert.equal((await askIssuers([y, n], "u")).answer, "yes"); assert.equal((await askIssuers([n, down], "u")).answer, "unsure"); assert.equal((await askIssuers([y, n], "u", { trust: ["b"] })).answer, "no"); assert.equal((await askIssuers([y, down], "u", { need: 2 })).answer, "unsure"); await assert.rejects(askIssuers([y], "u", { trust: [] }), { code: "bad_input" });
+  assert.equal(issuerScore({ issued: 5 }).score, null); assert.ok(issuerScore({ issued: 100, revoked: 10 }).score < issuerScore({ issued: 100, revoked: 1 }).score);
+  const W = "0x" + "a1".repeat(20), J = (b, ok = true) => async () => ({ ok, status: 500, json: async () => b });
+  assert.equal(await humanPassport({ apiKey: "k", scorerId: 1, fetch: J({ passing_score: true, error: null }) }).ask(W), true); await assert.rejects(humanPassport({ apiKey: "k", scorerId: 1, fetch: J({}, false) }).ask(W));
+  assert.equal(await holdsToken({ rpc: "x", token: W, fetch: J({ result: "0x0" }) }).ask(W), false); assert.equal(await holdsToken({ rpc: "x", token: W, fetch: J({ result: "0x5" }) }).ask(W), true); await assert.rejects(holdsToken({ rpc: "x", token: W, fetch: J({ result: "0x" }) }).ask(W));
+  const [k, l] = [await newKeys(), await newKeys()], g = { did: "u", score: 70 }, s = [await cosign(g, k.privateJwk), await cosign(g, l.privateJwk)], pub = [k.publicJwk, l.publicJwk];
+  assert.equal(await bothSigned(g, s, pub), true); assert.equal(await bothSigned({ ...g, score: 90 }, s, pub), false); assert.equal(await bothSigned(g, [s[0], s[0]], pub), false); assert.equal(await bothSigned(g, [s[0], s[0]], [pub[0], pub[0]]), false);
+  assert.match(recheckReason({ issuedAt: 10, lastActive: 20, controlsMovedAt: 15 }, 30), /control/); assert.match(recheckReason({ issuedAt: 0, lastActive: 0 }, 61 * DAY), /quiet/); assert.equal(recheckReason({ issuedAt: 0, lastActive: 5 }, 10), null);
+});
+
+test("meeting agent and team alert", async () => {
+  const ev = (a, b) => `BEGIN:VEVENT\r\nDTSTART:${a}\r\nDTEND:${b}\r\nEND:VEVENT\r\n`, from = Date.UTC(2027, 0, 4, 9);
+  assert.deepEqual(freeSlots([busy(ev("20270104T090000Z", "20270104T100000Z")), busy(ev("20270104T103000Z", "20270104T170000Z"))], { from, days: 1 }), ["2027-01-04T10:00:00.000Z"]);
+  assert.throws(() => busy(ev("20270104T090000", "20270104T100000")), /UTC/); let up = true; const said = [], w = watcher({ urls: ["u"], send: async (m) => said.push(m), fetch: async () => ({ ok: up }) });
+  await w(); up = false; await w(); assert.equal(said.length, 0); await w(); await w(); up = true; await w(); assert.deepEqual(said, ["Not answering: u", "Back: u"]);
 });

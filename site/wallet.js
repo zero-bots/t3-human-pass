@@ -2,13 +2,13 @@
 import { $, el, store, thump, copy, setTheme, setLight } from "./ui.js";
 import { C, fit, text, box, weave, rosette, seal, pattern, micro, loop, still, clamp, ease } from "./art.js";
 import { Engine, DAY, logIntact } from "./lib/engine.js";
-import { PRESETS, ruleWords, logWords, reviewRequest, unusual, limitFromWords, agentState } from "./lib/people.js";
+import { PRESETS, ruleWords, logWords, reviewRequest, unusual, limitFromWords, agentState, trustLevel, renewReminder } from "./lib/people.js";
 import { newKeys, signReceipt } from "./lib/receipt.js";
 import { sha256 } from "./lib/sha256.js";
 import qrcode from "./qrcode.js";
 
 const ME = "you", WORDS = "amber river lamp cedar violet stone paper north copper meadow swift quiet orange harbor winter clover".split(" ");
-const blank = () => ({ engine: null, names: {}, inbox: [], shift: 0, notify: "first", told: {}, draft: null, id: crypto.randomUUID(), recovery: [], keys: null });
+const blank = () => ({ engine: null, names: {}, inbox: [], shift: 0, notify: "first", told: {}, draft: null, id: crypto.randomUUID(), recovery: [], keys: null, lock: null, helper: "" });
 let S = { ...blank(), ...store.get("wallet", {}) }, engine = new Engine(S.engine), tab = "pass", stamp = null, flipped = false;
 engine.state.config.issuer = "issuer";
 const now = () => Math.floor(Date.now() / 1000) + S.shift * DAY, save = () => { S.engine = engine.state; store.set("wallet", S); }, name = (a) => S.names[a] || a;
@@ -17,7 +17,7 @@ const view = () => act("overview"), hash = () => sha256("card " + S.id), secret 
 let undoTimer; function toast(t, undo) { const b = $("toast"); clearTimeout(undoTimer); b.replaceChildren(t, ...(undo ? [el("button", { className: "k small", textContent: "Undo", onclick: () => { b.hidden = true; undo(); } })] : [])); b.hidden = false; undoTimer = setTimeout(() => { b.hidden = true; }, 6000); }
 function sheet(title, ...kids) { const d = $("sheet"); $("sheetin").replaceChildren(el("div", { className: "vh" }, el("h2", { className: "h", textContent: title }), el("button", { className: "k small", textContent: "Close", onclick: () => d.close() })), ...kids); if (!d.open) d.showModal(); }
 const btn = (t, f, c = "k") => el("button", { type: "button", className: c, textContent: t, onclick: f }), para = (t, c = "plain") => el("p", { className: c, textContent: t });
-const saveFile = (n, data) => { const a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })), download: n }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+const saveFile = (n, data, type = "application/json") => { const a = el("a", { href: URL.createObjectURL(new Blob([typeof data === "string" ? data : JSON.stringify(data, null, 2)], { type })), download: n }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 
 /* pass */
 const pass = () => view().pass;
@@ -45,7 +45,7 @@ function drawPass() {
   $("state").textContent = v.stopped && live ? "Everything is stopped" : live ? "Your pass is ready" : p ? "Your pass ran out" : S.draft ? "Almost there" : "No pass yet";
   $("left").textContent = live ? `${days} day${days > 1 ? "s" : ""} left. ${Object.values(v.agents).filter((r) => agentState(r, now()) === "active").length} agents can ask.` : p ? "Agents hear no until you renew." : "It takes three steps.";
   $("phrase").textContent = live ? `Your words: ${secret()}. The real page always shows them. A copy can't.` : "";
-  $("mainacts").replaceChildren(...(live ? [btn("Show my pass", () => show(), "btn"), btn("Answer a shop", scan)] : [btn(p ? "Renew for 30 days" : S.draft ? "Carry on" : "Make my pass", p ? renew : make, "btn")]), ...(live && days <= 5 ? [btn("Renew", renew)] : []));
+  $("mainacts").replaceChildren(...(live ? [btn("Show my pass", () => show(), "btn"), btn("Answer a shop", scan)] : [btn(p ? "Renew for 30 days" : S.draft ? "Carry on" : "Make my pass", p ? renew : make, "btn")]), ...(live && days <= 5 ? [btn("Renew", renew)] : []), ...(live ? [btn("Remind me", () => { saveFile("renew-my-pass.ics", renewReminder(p.expires_at, location.origin + "/wallet.html"), "text/calendar"); toast("Add the file to your calendar. It rings 5 days before the end."); })] : []));
   $("back").hidden = !flipped; $("front").style.visibility = flipped ? "hidden" : ""; $("back").textContent = flipped ? JSON.stringify({ human: p?.human ?? null, live: !!live, expires: p ? new Date(p.expires_at * 1000).toISOString().slice(0, 10) : null, wallet: "not stored", name: "not stored", code: hash().slice(0, 16) }, null, 2) : "";
 }
 function renew() { const r = act("issue", { human: true, score: 82, has_pass: true, sources: ["zerobots"], wallet_year: true }, "issuer"); thump(true); $("say").textContent = r.renewed ? "Checked again and renewed for 30 days." : "Your pass is ready."; draw(); }
@@ -60,10 +60,11 @@ const approve = (place, nonce) => sheet(`Tell ${place.slice(0, 60)}?`, para("It 
 /* agents */
 const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "agent";
 function limit(input, msg) { try { act("limit", input); if (msg) toast(msg); draw(); return true; } catch (e) { toast(e.message.replace(/^\w+: /, "").replace(/^./, (c) => c.toUpperCase()) + "."); return false; } }
+const trustText = (id) => { const t = trustLevel(view().log, id); return t.level ? `Trust: ${t.name}, ${t.clean_days} clean days. You could allow ${t.suggest.per_day} questions a day.` : "Trust: new. It grows with clean days."; };
 function drawAgents() {
   const v = view(), list = Object.entries(v.agents).sort((a, b) => b[1].until - a[1].until);
   $("stopall").textContent = v.stopped ? "Resume all" : "Stop all"; $("stopall").onclick = () => { limit({ stopped: !v.stopped }, v.stopped ? "Agents can ask again." : `Stopped. ${list.length} agent${list.length === 1 ? "" : "s"} will hear no.`); thump(v.stopped); };
-  $("agents").replaceChildren(...(list.length ? list.map(([id, r]) => { const st = v.stopped ? "stopped" : agentState(r, now()); return el("article", { className: "ag " + st }, el("div", {}, el("h3", { textContent: name(id) }), para(ruleWords(r, now())), para(`Asked ${r.day === Math.floor(now() / DAY) ? r.used : 0} times today.`)), el("span", { className: "tag " + (st === "active" ? "" : "no"), textContent: st }), el("div", { className: "row" }, ...(st === "ended" ? [btn("Allow again", () => limit({ agent: id, days: 7 }, `${name(id)} can ask for 7 days.`))] : [btn(r.paused ? "Resume" : "Pause", () => limit({ agent: id, paused: !r.paused })), btn("Change", () => edit(id, r)), btn("See what it sees", () => peek(id)), btn("Let it ask now", () => askAs(id)), btn("Remove", () => limit({ agent: id, remove: true }, `${name(id)} can't ask any more.`), "k warn")]))); }) : [para("No agent can ask about you. Allow one above, or open Requests.")]));
+  $("agents").replaceChildren(...(list.length ? list.map(([id, r]) => { const st = v.stopped ? "stopped" : agentState(r, now()); return el("article", { className: "ag " + st }, el("div", {}, el("h3", { textContent: name(id) }), para(ruleWords(r, now())), para(trustText(id)), para(`Asked ${r.day === Math.floor(now() / DAY) ? r.used : 0} times today.`)), el("span", { className: "tag " + (st === "active" ? "" : "no"), textContent: st }), el("div", { className: "row" }, ...(st === "ended" ? [btn("Allow again", () => limit({ agent: id, days: 7 }, `${name(id)} can ask for 7 days.`))] : [btn(r.paused ? "Resume" : "Pause", () => limit({ agent: id, paused: !r.paused })), btn("Change", () => edit(id, r)), btn("See what it sees", () => peek(id)), btn("Let it ask now", () => askAs(id)), btn("Remove", () => limit({ agent: id, remove: true }, `${name(id)} can't ask any more.`), "k warn")]))); }) : [para("No agent can ask about you. Allow one above, or open Requests.")]));
   const kids = (p) => Object.entries(v.agents).filter(([, r]) => (r.parent || null) === p), branch = (p) => { const k = kids(p); return k.length ? el("ul", {}, ...k.map(([id, r]) => el("li", {}, el("span", { className: "nodeb " + agentState(r, now()), textContent: name(id) }), branch(id)))) : ""; };
   $("tree").replaceChildren(el("span", { className: "nodeb me", textContent: "You" }), branch(null));
 }
@@ -92,6 +93,7 @@ const SAMPLES = [["Shop helper", "see the member price", 7, 3, ["shop.example"]]
 $("sample").onclick = () => { const [n, purpose, days, per_day, places] = SAMPLES[(S.next = ((S.next ?? -1) + 1)) % SAMPLES.length]; S.names[slug(n)] ??= n; S.inbox.unshift({ id: crypto.randomUUID(), agent: slug(n), purpose, days, per_day, places }); save(); draw(); };
 function decide(q, yes) {
   const before = structuredClone(engine.state), box0 = structuredClone(S.inbox); if (yes && !limit({ agent: q.agent, days: q.days, per_day: q.per_day, places: q.places, paused: false })) return;
+  if (yes && S.helper && !q.seen) { q.seen = true; return sheet(`Waiting for ${S.helper}`, para(`You said yes. ${S.helper} has to agree too. In practice you play both.`), el("div", { className: "row" }, btn(`${S.helper} agrees`, () => { $("sheet").close(); decide(q, true); }, "btn"), btn(`${S.helper} refuses`, () => { $("sheet").close(); decide(q, false); }, "k warn"))); }
   S.inbox = S.inbox.filter((x) => x.id !== q.id); save(); draw(); toast(yes ? `${name(q.agent)} can ask.` : `${name(q.agent)} was refused.`, () => { engine.state = before; S.inbox = box0; save(); draw(); });
 }
 function drawInbox() {
@@ -118,6 +120,8 @@ function drawMore() {
     sec("Tell me when an agent asks", nt),
     sec("Feel", sw("Stamp sound", "sound", false, () => thump(true)), sw("Vibrate on answers", "vibrate", true), el("div", { className: "row" }, btn("Night colours", () => setTheme(document.documentElement.dataset.theme === "dark" ? "day" : "dark")), btn("UV light", () => setLight(!document.documentElement.classList.contains("uv"))))),
     sec("If you lose this phone", para("Pick two ways back in. In practice nothing is sent anywhere."), ...["Another wallet of yours", "A passkey on a second device", "A code on paper", "Two people you trust"].map((w) => el("label", { className: "tick" }, el("input", { type: "checkbox", checked: S.recovery.includes(w), onchange: (e) => { S.recovery = e.target.checked ? [...S.recovery, w] : S.recovery.filter((x) => x !== w); save(); $("rec").textContent = recText(); } }), w)), el("p", { id: "rec", className: "say", textContent: recText() })),
+    sec("Ask someone at home too", para("New agents then need a yes from both of you. You can still stop everything alone."), el("label", { className: "field" }, "Their name", el("input", { value: S.helper, maxLength: 30, placeholder: "Nobody", onchange: (e) => { S.helper = e.target.value.trim(); save(); toast(S.helper ? `${S.helper} is asked too.` : "Only you decide now."); } }))),
+    ...(window.PublicKeyCredential ? [sec("Lock with your fingerprint or face", para("Uses a passkey on this device. It locks this practice page and never leaves your device."), btn(S.lock ? "Remove the lock" : "Lock it", async () => { try { if (S.lock) { await unlock(); S.lock = null; } else { const c = await navigator.credentials.create({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), rp: { name: "Yesper practice" }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "practice pass", displayName: "Practice pass" }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { userVerification: "required" } } }); S.lock = btoa(String.fromCharCode(...new Uint8Array(c.rawId))); } save(); draw(); toast(S.lock ? "Locked from the next visit." : "The lock is gone."); } catch { toast("Your device didn't confirm it. Nothing changed."); } }))] : []),
     sec("Move to a new wallet", para("The pass, limits and history move. The old card stops working and the pattern on the new one is different."), btn("Move it", () => { if (!pass()) return toast("There's no pass to move."); S.id = crypto.randomUUID(); save(); toast("Moved. The old card is void."); go("pass"); })),
     sec("Skip time", para(`The practice clock is ${S.shift} day${S.shift === 1 ? "" : "s"} ahead.`), el("div", { className: "row" }, ...[1, 7, 26, 31].map((d) => btn(`${d} day${d > 1 ? "s" : ""}`, () => { S.shift += d; save(); draw(); toast(`Moved ${d} day${d > 1 ? "s" : ""} ahead.`); })))),
     sec("Put it on your home screen", para("In your browser's menu, choose Add to Home Screen. It opens without a connection after that.")),
@@ -147,5 +151,7 @@ let py = null; addEventListener("touchstart", (e) => { py = scrollY <= 0 && tab 
 const net = () => { if (!navigator.onLine) $("say").textContent = "You're offline. This is what the page knew last."; }; addEventListener("offline", net); net();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 
+const unlock = () => navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ type: "public-key", id: Uint8Array.from(atob(S.lock), (c) => c.charCodeAt(0)) }], userVerification: "required" } });
+if (S.lock) { const app = document.querySelector(".app"), tell = para("Locked. Use your fingerprint, face or device code."), gate = el("div", { className: "in", style: "padding-block:90px" }, el("h1", { textContent: "Your practice pass is locked" }), tell, btn("Unlock", async () => { try { await unlock(); gate.remove(); app.hidden = false; } catch { tell.textContent = "That didn't work. Try again."; } }, "btn")); app.hidden = true; app.before(gate); }
 const q = new URLSearchParams(location.search); go(["agents", "inbox", "log", "more"].includes(q.get("tab")) ? q.get("tab") : "pass");
 if (q.get("ask") && q.get("place")) { if (pass()?.live) approve(q.get("place"), (q.get("nonce") || "").slice(0, 80)); else $("say").textContent = `${q.get("place").slice(0, 60)} is asking. Make a pass first.`; }

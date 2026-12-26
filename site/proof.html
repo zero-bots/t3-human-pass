@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Proof and status · Yesper</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://t3app.zerobots.network; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://t3app.zerobots.network https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="What works, what waits, what isn't built, and how to check each claim.">
 <meta property="og:title" content="Proof and status · Yesper">
 <meta property="og:description" content="What works, what waits, what isn't built, and how to check each claim.">
@@ -23,7 +23,7 @@
 <main id="main">
 <section class="top in"><h1>Check every claim</h1><p class="lead">What works, what waits, and where to look. If something here is wrong, tell us and we’ll fix the page.</p><p class="say" id="live" role="status">Reading the sign-up server…</p></section>
 <section class="in" style="padding-bottom:90px"><div class="wide"><table><thead><tr><th>Part</th><th>State</th><th>How to check</th></tr></thead><tbody>
-<tr><td>Contract 0.1 on Terminal 3 testnet</td><td><span class="tag">runs</span></td><td>Contract number 1280. Full run recorded 22 Dec 2026. <a href="index.html#video">Video</a></td></tr>
+<tr><td>Contract 0.1 on Terminal 3 testnet</td><td><span class="tag">runs</span></td><td>Contract number 1280. Full run recorded 22 Dec 2026. <a href="#testnet">Video</a></td></tr>
 <tr><td>Sign-up by email</td><td><span class="tag">runs</span></td><td>Tested with one developer account on 22 Dec 2026. Paused for the public.</td></tr>
 <tr><td>Contract 0.2: limits, log, receipts, shop codes</td><td><span class="tag wait">written</span></td><td>7 tests in <code>contract/</code>, one of which replays 1,543 steps that Rust and JavaScript must answer the same way. Not deployed.</td></tr>
 <tr><td>Packages for JavaScript and Python, MCP server, command line</td><td><span class="tag wait">written</span></td><td>Run <code>npm test</code> in the repository. Not on npm or PyPI.</td></tr>
@@ -32,6 +32,8 @@
 <tr><td>Practice pass, games, docs examples</td><td><span class="tag">runs</span></td><td>On this site, with sample data only.</td></tr>
 <tr><td>Holding your own key</td><td><span class="tag no">not built</span></td><td>Today we hold the key of your Terminal 3 account.</td></tr>
 <tr><td>Real users on Terminal 3</td><td><span class="tag no" id="rn">0</span></td><td><a href="https://t3app.zerobots.network/api/stats">Public numbers</a></td></tr></tbody></table></div></section>
+<section class="band" id="testnet"><div class="in"><h2>The testnet run, recorded</h2><p class="lead">Contract 0.1 on 22 Dec 2026, with a developer test account. We were called Human Pass then, so that name is on the screen.</p><video controls preload="none" poster="assets/demo-poster.jpg"><source src="assets/demo.mp4" type="video/mp4"></video></div></section>
+<section class="band" id="days"><div class="in"><h2>Tests, day by day</h2><p class="lead">Our tests run on GitHub every day. Each square is one day of the last 90.</p><div class="days" id="dgrid"></div><p class="say" id="dsay" role="status">Reading GitHub…</p></div></section>
 <section class="band lil"><div class="in two"><div><h2>What a pass costs</h2><p class="lead">Terminal 3 charges credits. A new account must have 10,000 available, and about 440 are spent. Slide to see what a group needs.</p></div><div class="pane"><label class="field">New people<input type="range" id="cp" min="1" max="158" value="10"></label><p class="big" id="cn"></p><p class="plain" id="cs"></p><p class="plain">People never pay. ZeroBots does. Measured on testnet on 22 Dec 2026, with one account.</p></div></div></section>
 <section class="band"><div class="in"><h2>Twenty ways to cheat</h2><p class="lead">Press run. Each one is tried on the practice engine, right here.</p><button class="btn" id="arun" style="margin:26px 0">Run all of them</button> <span class="say" id="asum" role="status"></span><ol class="att" id="att"></ol></div></section>
 <section class="band dark"><div class="in two"><div><h2>If we get hacked</h2><p class="lead">Plain answers about what someone could take.</p></div><ul class="st" style="margin:0"><li><b>Our issuer key</b><span>They could write false passes until we change the key. They couldn’t learn which wallet a pass came from.</span></li><li><b>Our user keys</b><span>Today these are ours to protect. Whoever took them could act for accounts we created: read their pass, change limits, delete it. This is the biggest weak point.</span></li><li><b>The sign-up server</b><span>It keeps account IDs, dates and scrambled wallet codes. No email, name or wallet.</span></li><li><b>Terminal 3’s hardware</b><span>We rely on it. A break there would expose stored scores and dates, which still name no wallet.</span></li><li><b>This website</b><span>It has no real data. A copy of it could still fool people, so check the address.</span></li></ul></div></section>

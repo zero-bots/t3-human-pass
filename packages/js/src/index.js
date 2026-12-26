@@ -9,6 +9,7 @@ import { createGateway } from "./gateway.js";
 export { YesperError, ERRORS } from "./errors.js";
 export { verifyReceipt, toSdJwt, readSdJwt } from "./receipt.js";
 export * from "./people.js";
+export * from "./issuers.js";
 
 const question = (o = {}) => {
   const { place = "", purpose = "", nonce = "", visitor = false, when, ...r } = o, rules = {}, names = { minScore: "min_score", hasPass: "has_pass", minDaysLeft: "min_days_left", minAgeDays: "min_age_days", source: "source", walletYear: "wallet_year" };
@@ -44,6 +45,11 @@ export async function keepAsking(ask, { everyMs = 60_000, signal } = {}) {
   const timer = setInterval(async () => { const r = await ask().catch(() => ({ ok: false })); if (!r.ok) { clearInterval(timer); stop.abort(); } }, everyMs);
   timer.unref?.(); end.addEventListener("abort", () => clearInterval(timer));
   return { signal: end, stop: () => stop.abort() };
+}
+
+// "yes", "no" or "unsure". Unsure means nobody could be asked, so treat it like no for anything that matters.
+export async function askOrUnsure(ask, { timeoutMs = 5000 } = {}) {
+  let t; try { const r = await Promise.race([ask(), new Promise((_, no) => { t = setTimeout(() => no(new Error("timeout")), timeoutMs); })]); return r.ok ? "yes" : "no"; } catch (e) { if (["bad_input", "bad_key"].includes(e.code)) throw e; return "unsure"; } finally { clearTimeout(t); }
 }
 
 async function live({ apiKey, contractId, env = "testnet" }) {

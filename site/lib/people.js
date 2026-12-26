@@ -62,3 +62,22 @@ export function limitFromWords(text, now = Date.now() / 1000) {
   const places = t.match(/\b[a-z0-9-]+(?:\.[a-z0-9-]+)+\b/g); if (places) out.places = [...new Set(places)];
   return out;
 }
+
+// How far an agent has earned its limits. Based only on the person's own log.
+export function trustLevel(log, agent) {
+  const mine = log.filter((e) => e.agent === agent), last = mine.findLastIndex((e) => e.result !== "yes" && e.result !== "no"), clean = mine.slice(last + 1), days = new Set(clean.map((e) => Math.floor(e.at / DAY))).size;
+  const level = days >= 14 ? 3 : days >= 5 ? 2 : days >= 2 ? 1 : 0;
+  return { level, name: ["new", "known", "steady", "trusted"][level], clean_days: days, suggest: { per_day: [3, 10, 30, 100][level], days: [1, 7, 14, 30][level] } };
+}
+
+// A company: each employee is an entry, and their agents work for it. Remove the employee and the agents stop.
+export function companyLimits(employee, agents, days = PASS_DAYS) {
+  const boss = `staff:${employee}`; return [{ agent: boss, days, per_day: 1 }, ...agents.map((a) => ({ agent: a, days, parent: boss }))];
+}
+export const offboard = (employee) => ({ agent: `staff:${employee}`, remove: true });
+
+// A calendar file, so people get a reminder without giving anyone an email address.
+export function renewReminder(expiresAt, url = "https://t3app.zerobots.network") {
+  const f = (t) => new Date(t * 1000).toISOString().replace(/[-:]|\.\d+/g, ""), at = expiresAt - 5 * DAY;
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Yesper//Reminder//EN", "BEGIN:VEVENT", `UID:${expiresAt}@yesper`, `DTSTAMP:${f(at)}`, `DTSTART:${f(at)}`, `DTEND:${f(at + 900)}`, "SUMMARY:Renew my Yesper pass", `DESCRIPTION:It ends in 5 days. ${url}`, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Renew my Yesper pass", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+}

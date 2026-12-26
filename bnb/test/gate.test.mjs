@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import solc from "solc";
 import { createVM } from "@ethereumjs/vm";
+import { createCustomCommon, Mainnet, Hardfork } from "@ethereumjs/common";
 import { createAddressFromString, hexToBytes, bytesToHex, createAccount } from "@ethereumjs/util";
 import { createBlock } from "@ethereumjs/block";
 import { encodeDeployData, encodeFunctionData, decodeErrorResult, decodeFunctionResult } from "viem";
@@ -13,8 +14,8 @@ assert.deepEqual((out.errors || []).filter((e) => e.severity === "error").map((e
 const { HumanGate: Gate, HumanTipJar: Jar } = out.contracts["g.sol"];
 const OWNER = "0x" + "a1".repeat(20), ANN = "0x" + "b2".repeat(20), BOB = "0x" + "c3".repeat(20), signer = privateKeyToAccount(generatePrivateKey()), other = privateKeyToAccount(generatePrivateKey());
 
-async function world() {
-  const vm = await createVM(); let time = 1_800_000_000n;
+async function world(id = 56) {
+  const vm = await createVM({ common: createCustomCommon({ chainId: id }, Mainnet, { hardfork: Hardfork.Cancun }) }); let time = 1_800_000_000n;
   for (const a of [OWNER, ANN, BOB]) await vm.stateManager.putAccount(createAddressFromString(a), createAccount({ balance: 10n ** 20n }));
   const block = () => createBlock({ header: { timestamp: time, gasLimit: 30_000_000n } }, { common: vm.common });
   const send = async (from, to, data, value = 0n) => vm.evm.runCall({ caller: createAddressFromString(from), origin: createAddressFromString(from), to: to && createAddressFromString(to), data: hexToBytes(data), value, gasLimit: 10_000_000n, block: block() });
@@ -30,7 +31,7 @@ async function world() {
     const sig = await by.signTypedData({ domain: { name: "HumanGate", version: "1", chainId, verifyingContract: where }, primaryType: "Answer", message, types: { Answer: [["address", "place"], ["address", "sender"], ["bytes32", "visitor"], ["uint16", "level"], ["uint64", "expires"], ["bytes32", "nonce"]].map(([type, name]) => ({ type, name })) } });
     return [message, sig];
   };
-  return { gate, jar, call, answer, pass: (s) => { time += BigInt(s); }, day: () => time / 86400n };
+  return { chainId, gate, jar, call, answer, pass: (s) => { time += BigInt(s); }, day: () => time / 86400n };
 }
 
 test("a signed answer works once, for one wallet, in one place", async () => {
@@ -48,4 +49,9 @@ test("a new signer waits 48 hours, the owner can stop the gate, a day is anchore
   w.pass(48 * 3600); assert.equal((await g(BOB, "changeSigner")).ok, true); assert.equal((await w.call(ANN, Jar, w.jar, "claim", await w.answer({}, other))).ok, true);
   await g(OWNER, "setStopped", [true]); assert.equal((await w.call(ANN, Jar, w.jar, "claim", await w.answer({ nonce: "0x" + "03".repeat(32) }, other))).fail, "GateStopped");
   const root = "0x" + "09".repeat(32); assert.equal((await g(OWNER, "anchorLog", [w.day(), root])).ok, true); assert.equal((await g(OWNER, "anchorLog", [w.day(), root])).fail, "revert"); assert.equal((await g(OWNER, "anchorLog", [w.day() + 1n, root])).fail, "revert");
+});
+
+test("the same contract runs with opBNB's and Base's chain numbers, and an answer can't move between them", async () => {
+  const op = await world(204), base = await world(8453), claim = (w, a) => w.call(ANN, Jar, w.jar, "claim", a), a = await op.answer();
+  assert.equal(op.chainId, 204); assert.equal((await claim(base, a)).fail, "BadSignature"); assert.equal((await claim(op, a)).ok, true); assert.equal((await claim(base, await base.answer())).ok, true);
 });

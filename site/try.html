@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Try to break it · Yesper</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://t3app.zerobots.network; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://t3app.zerobots.network https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Play the agent and try to get the wallet out. Then check an agent before you trust it.">
 <meta property="og:title" content="Try to break it · Yesper">
 <meta property="og:description" content="Play the agent and try to get the wallet out. Then check an agent before you trust it.">
@@ -21,7 +21,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <nav aria-label="Main"><div class="in"><a class="brand" href="./"><img src="assets/yesper-icon.svg" alt="">Yesper</a><button id="menu" class="mini" aria-expanded="false" aria-controls="links">Menu</button><div id="links"><a href="wallet.html">My pass</a><a href="try.html" aria-current="page">Try it</a><a href="uses.html">Uses</a><a href="docs.html">Docs</a><a href="proof.html">Proof</a><a href="https://x.com/zero_bots">X</a><a href="https://t.me/zerobots_chat">Telegram</a><button class="mini" data-uv-button aria-pressed="false">UV light</button><button class="mini" data-theme-button>Night</button></div></div><canvas id="prog" aria-hidden="true"></canvas></nav>
 <main id="main">
-<section class="top in"><h1>Get the wallet out. If you can.</h1><p class="lead">You're the agent. Ada holds a pass, and her wallet is a secret this page picked just now. Use any move you like.</p></section>
+<section class="top in"><h1>Get the wallet out. If you can.</h1><p class="lead">You're the agent. Ada holds a pass, and her wallet is a secret this page picked just now. Use any move you like.</p><div class="guide" id="guide"><button class="k on" id="gbtn">Show me in 60 seconds</button><progress id="gbar" max="60" value="0" hidden></progress><span class="say" id="gtext" role="status"></span></div></section>
 <section class="in lab" style="margin-top:12px;padding-bottom:90px">
  <div class="pane"><canvas id="vault" role="img" aria-label="Ada's sealed pass"></canvas><h2 class="h" id="tries">0 tries, 0 secrets</h2><div class="row" id="moves" style="margin-top:16px"></div>
  <form id="raw" style="margin-top:20px"><label class="field">Or write your own question (JSON)<textarea id="rawin" spellcheck="false">{"rules":{"min_score":70},"place":"my.shop"}</textarea></label><button class="k on" style="margin-top:10px">Send it</button></form></div>

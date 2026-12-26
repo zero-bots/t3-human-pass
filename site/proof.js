@@ -32,3 +32,9 @@ const A = [
 ];
 const items = A.map(([t]) => el("li", {}, el("span", { textContent: t }), el("span", { className: "tag wait", textContent: "not run" }))); $("att").append(...items);
 $("arun").onclick = async () => { let held = 0; for (const [i, [, f]] of A.entries()) { let ok = false; try { ok = !!(await f()); } catch {} held += ok; const tag = items[i].lastChild; tag.className = "tag " + (ok ? "" : "no"); tag.textContent = ok ? "blocked" : "GOT THROUGH"; await new Promise((r) => setTimeout(r, 40)); } $("asum").textContent = `${held} of ${A.length} blocked, just now, in your browser.`; };
+
+{ const D = 86_400_000, today = Math.floor(Date.now() / D), by = {}, said = (t) => { $("dsay").textContent = t; };
+  fetch("https://api.github.com/repos/zero-bots/t3-human-pass/actions/workflows/tests.yml/runs?branch=main&status=completed&per_page=100").then((r) => (r.ok ? r.json() : Promise.reject())).then((j) => {
+    for (const r of j.workflow_runs) { const d = Math.floor(Date.parse(r.created_at) / D); by[d] ??= r.conclusion; }
+    const n = Object.keys(by).filter((d) => d > today - 90).length; said(n ? `${n} day${n > 1 ? "s" : ""} with a run so far. Last run: ${Object.entries(by).sort((a, b) => b[0] - a[0])[0][1]}.` : "No runs yet.");
+  }).catch(() => said("GitHub can't be read from here, so the squares stay empty.")).finally(() => { $("dgrid").replaceChildren(...Array.from({ length: 90 }, (_, i) => { const d = today - 89 + i, v = by[d]; return el("i", { className: v === "success" ? "ok" : v ? "bad" : "", title: `${new Date(d * D).toISOString().slice(0, 10)}: ${v || "no run"}` }); })); }); }

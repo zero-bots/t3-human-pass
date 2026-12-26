@@ -254,6 +254,103 @@ console.log(await pass.call("GET", "/v1/sealed/" + s.id));
 
 These run in the sandbox server. They aren’t part of the contract.
 
+## Ask the person
+
+Sometimes a yes about the pass isn’t enough. These calls reach the person without telling you who they are. They run in the sandbox server and aren’t part of the contract.
+
+### Are you still there?
+The person has two minutes to press yes. No reply counts as no.
+
+```
+import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const q = await pass.call("POST", "/v1/presence", { user: "ada", place: "shop.example" });
+await pass.call("POST", "/v1/me/ada", { presence: q.id, here: true }); // Ada presses yes
+console.log(await pass.call("GET", "/v1/presence/" + q.id));
+```
+
+### Something went wrong
+If an agent does harm, send its person a message. You need a receipt from that agent’s answer, so strangers can’t write. You still don’t learn who it is.
+
+```
+import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const r = await pass.ask("ada", { place: "shop.example" });
+const m = await pass.call("POST", "/v1/reports", {
+  receipt: r.receipt,
+  message: "Your agent placed 40 orders.",
+});
+await pass.call("POST", "/v1/me/ada", { reply_to: m.id, text: "Stopped it. Cancel them." });
+console.log(await pass.call("GET", "/v1/reports/" + m.id));
+```
+
+## Families, teams, guests
+
+### A second yes at home
+Ada picks someone she trusts. New agents then need both of them. The helper sees the request, never the pass, and Ada can still stop everything alone.
+
+```
+import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+const me = (who, body) => pass.call("POST", "/v1/me/" + who, body);
+await me("ada", { guardian: "bo" });
+const q = await pass.request("ada", { purpose: "order groceries", days: 7, per_day: 3 });
+console.log(await me("ada", { answer_request: q.id, allow: true }));
+console.log(await me("bo", { guard_request: q.id, allow: true }));
+```
+
+### Someone leaves the company
+Put each employee’s agents under that employee. Remove one entry and all of their agents hear no.
+
+```
+import { companyLimits, offboard } from "yesper";
+console.log(companyLimits("mia", ["buyer-bot", "travel-bot"], 30));
+console.log(offboard("mia"));
+```
+
+### A pass for one day
+A guest pass lasts 24 hours and only answers the lowest score level.
+
+```
+import { connect } from "yesper";
+const pass = await connect({ sandbox: true });
+
+await pass.call("POST", "/v1/me/dee", { guest: true });
+console.log((await pass.ask("dee")).ok);
+console.log((await pass.ask("dee", { minScore: 70 })).ok);
+```
+
+### Trust that grows
+`trustLevel(log, agent)` reads the person’s own log and suggests wider limits after 2, 5 and 14 clean days. One refusal starts the count again. It only suggests. The person decides.
+
+## More than one issuer
+
+You choose whom you believe. When a source is down you hear unsure, not a made-up answer.
+
+```
+import { askIssuers, issuerScore } from "yesper";
+const zerobots = { id: "zerobots", ask: async () => true };
+const other = { id: "other", ask: async () => { throw new Error("down"); } };
+
+console.log(await askIssuers([zerobots, other], "ada"));
+console.log(await askIssuers([zerobots, other], "ada", { need: 2 }));
+console.log(issuerScore({ issued: 200, revoked: 4, disputed: 3, upheld: 1 }));
+```
+
+### Sources you can plug in
+- `humanPassport({ apiKey, scorerId })` asks the Human Passport Stamps API. Written from their docs, not yet run with a real key.
+- `holdsToken({ rpc, token })` says if a wallet holds a token, never how many.
+Both need the wallet, so run them on the issuer’s server. ZeroBots is the only issuer behind our contract today.
+
+### Two keys for one pass
+`cosign` and `bothSigned` make a grant count only when two separate keys signed the same bytes. The contract doesn’t ask for this yet.
+
+### Sold or sleeping wallets
+`recheckReason` says when to check a wallet again: its control moved after the pass was written, or it was quiet for 60 days.
+
 ## Make your own version
 
 The question, the answer and the receipt are written down in spec/ANSWER.md, with 1,543 steps to test against. Other projects can use the format without us.
@@ -293,7 +390,16 @@ There are files for LangChain, CrewAI and AutoGen in packages/python/examples. W
 ### n8n and Zapier
 Import `integrations/n8n-ask-human.json`, or add a web request step that posts to `/v1/ask`. We haven’t tried the n8n file in a live n8n.
 
-## Door bots
+## Bots and a useful agent
+
+### Find a time to meet
+A small agent reads two calendar files and lists times both people are free. It only answers people with a pass, so bots can’t fill your calendar.
+
+```
+node examples/meeting-agent.mjs ada mine.ics theirs.ics
+```
+
+### Door bots
 
 Someone asks to join, the bot sends one question, and a receipt opens the door. No wallet, no photo, no phone number.
 
@@ -307,7 +413,10 @@ DISCORD_BOT_TOKEN=… DISCORD_PUBLIC_KEY=… DISCORD_ROLE_ID=… YESPER_URL=… 
   node packages/bots/discord.mjs
 ```
 
-Both are tested against stand-ins. Neither has guarded a real group yet.
+Both are tested against stand-ins. Neither has guarded a real group yet. With `MENU=1` the Telegram bot also opens the pass inside Telegram.
+
+### Tell the team
+`packages/bots/alert.mjs` watches addresses and writes to a Telegram chat when one stops answering, and again when it’s back.
 
 ## Contracts on BNB Chain
 
@@ -322,6 +431,7 @@ function claim(HumanGate.Answer calldata a, bytes calldata sig) external {
 }
 ```
 
+The tests also run it with the chain numbers of opBNB and Base. An answer signed for one chain fails on the other.
 Written and tested locally. It isn’t deployed or audited, so don’t put money behind it.
 
 ## Use the real contract
@@ -404,6 +514,17 @@ sha256sum target/wasm32-wasip2/release/human_pass.wasm
 ```
 
 Create four private maps first: `pass`, `policy`, `log` and `config`. Then set `config.issuer` to your issuer’s DID. If you change it later, the new one waits 48 hours before it can write.
+
+## Hard parts still open
+
+### Holding your own key
+Today we hold the key of each Terminal 3 account we create. The plan is a key made on your device and locked by a passkey, with a second way back in that you choose first. It needs Terminal 3 to accept a key it didn’t see being made. Until that runs, treat this as a test.
+
+### Not having to trust the hardware
+A zero-knowledge proof could show that the score passes the level without a protected machine. The hard part is the first step: something still has to vouch that the score is true. We’d start with a signed score from the issuer and a proof about that signature. Nothing is built.
+
+### Hiding your network address
+Our server can see the address a request comes from. A relay run by someone else would fix that, because the relay sees the address and not the question, and we see the question and not the address. Tor Browser does part of this for you, though we haven’t tested sign-up in it. Nothing is built.
 
 ## Words we use
 

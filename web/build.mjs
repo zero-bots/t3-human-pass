@@ -28,7 +28,7 @@ const page = (id, body, base = "") => {
 <meta charset="utf-8">
 <title>${full}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; ${scripts}style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://t3app.zerobots.network; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; ${scripts}style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://t3app.zerobots.network https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="${desc}">
 <meta property="og:title" content="${full}">
 <meta property="og:description" content="${desc}">
@@ -60,7 +60,7 @@ ${script}
 };
 
 rmSync(out("lib"), { recursive: true, force: true }); mkdirSync(out("lib"), { recursive: true });
-for (const f of ["engine", "sha256", "errors", "receipt", "people", "gateway", "index"]) cpSync(at(`packages/js/src/${f}.js`), out(`lib/${f}.js`));
+for (const f of ["engine", "sha256", "errors", "receipt", "people", "issuers", "gateway", "index"]) cpSync(at(`packages/js/src/${f}.js`), out(`lib/${f}.js`));
 for (const f of readdirSync(at("web"))) if (/\.(js|css)$/.test(f)) cpSync(at("web/" + f), out(f));
 const made = { docs: renderDocs(ERRORS), uses: renderUses() };
 for (const id of Object.keys(PAGES)) write(out(id + ".html"), page(id, (existsSync(at(`web/pages/${id}.html`)) ? read(at(`web/pages/${id}.html`), "utf8") : "") + (made[id] || ""), id === "404" ? "/" : ""));
