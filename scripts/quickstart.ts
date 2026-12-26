@@ -20,7 +20,7 @@ import { getContractVersion } from "@terminal3/t3n-sdk";
 
 const WASM_PATH = "contract/target/wasm32-wasip2/release/human_pass.wasm";
 const CONTRACT_TAIL = "pass";
-const CONTRACT_VERSION = process.env.CONTRACT_VERSION || "0.1.0";
+const CONTRACT_VERSION = process.env.CONTRACT_VERSION || "0.2.0";
 const tenantDid = did.value;
 const tenantId = tenantDid.slice("did:t3n:".length);
 const contractName = `z:${tenantId}:${CONTRACT_TAIL}`;
@@ -38,7 +38,7 @@ if (process.argv.includes("--register")) {
   }
   if (contractId !== undefined) {
     const acl = { writers: { only: [contractId] }, readers: { only: [contractId] } };
-    for (const tail of ["pass", "config"]) {
+    for (const tail of ["pass", "policy", "log", "config"]) {
       try { await tenant.maps.create({ tail, visibility: "private", ...acl }); console.log(`created map z:${tenantId}:${tail}`); }
       catch (err) {
         if (!/already.?exists/i.test(String((err as Error).message))) throw err;

@@ -1,11 +1,22 @@
 # human-pass (TEE contract)
 
-ZeroBots Human Pass on T3N. Functions: `issue` and `revoke` (ZeroBots issuer service, acting for a user who granted it), `check` (the user or an agent they granted; yes/no only), `forget` (the user).
+The contract behind Yesper. Version 0.2 is in this folder. Testnet still runs 0.1.
 
-Derived from [Terminal-3/agent-vault-starter](https://github.com/Terminal-3/agent-vault-starter) (Apache-2.0, see LICENSE and NOTICE): repository layout, `wit/deps` host packages, Cargo setup and the guest boilerplate. The pass logic, WIT interface and tests are new. The starter's own README is kept as STARTER_README.md.
+| Function | Who may call it | What it does |
+|---|---|---|
+| `issue` | the issuer, for a person who allowed it | writes a pass for 30 days |
+| `revoke` | the issuer | withdraws a pass |
+| `check` | the person, or an agent they allowed | answers yes or no, inside the person's limits |
+| `limit` | the person | sets limits for one agent, or stops all |
+| `overview` | the person | shows their pass, limits and question log |
+| `forget` | the person | deletes all of it |
+
+`src/logic.rs` holds every rule and runs without the host. `src/lib.rs` connects it to Terminal 3. `tests/vectors.rs` replays `../spec/vectors.json`, and the JavaScript engine replays the same file.
 
 ```
 rustup target add wasm32-wasip2
 cargo test
 cargo build --target wasm32-wasip2 --release   # target/wasm32-wasip2/release/human_pass.wasm
 ```
+
+Adapted from [Terminal-3/agent-vault-starter](https://github.com/Terminal-3/agent-vault-starter) (Apache-2.0, see LICENSE and NOTICE): layout, `wit/deps`, Cargo setup and guest boilerplate. The pass logic, interface and tests are new. The starter's README is kept as STARTER_README.md.

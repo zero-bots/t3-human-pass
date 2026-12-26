@@ -14,5 +14,5 @@ export async function POST(req) {
   if (!allow("email:" + ipOf(req), 5, 60 * 60e3) || !allow("email-w:" + wallet, 3, 60 * 60e3)) return Response.json({ error: "Too many codes requested. Wait an hour." }, { status: 429 });
   if (readPasses().some((p) => p.wallet === walletHash(wallet))) return Response.json({ error: "This wallet already has a pass on Terminal 3." }, { status: 409 });
   try { await requestOtp(wallet, email.trim()); return Response.json({ sent: true }); }
-  catch (e) { return Response.json({ error: "Terminal 3 couldn't send the code. Try again later." }, { status: 502 }); }
+  catch (e) { return Response.json({ error: "Terminal 3 couldn't send the code. Check the address, then try again in a few minutes." }, { status: 502 }); }
 }
