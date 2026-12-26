@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Form with a human check</title>
+<!-- Serve the repository root (npx serve) and open /examples/form/ -->
+<script type="module" src="../../packages/js/src/badge.js"></script>
+<form><label>Your question <input name="q" required></label> <human-pass place="form.example"></human-pass> <button disabled>Send</button></form>
+<script>addEventListener("human-pass", (e) => { document.querySelector("form > button").disabled = !e.detail.ok; });</script></html>

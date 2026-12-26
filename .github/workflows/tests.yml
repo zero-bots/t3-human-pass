@@ -1,0 +1,28 @@
+name: tests
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "17 1 * * *" }]
+permissions: { contents: read }
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add wasm32-wasip2
+      - run: cargo test --locked && cargo build --locked --release --target wasm32-wasip2
+        working-directory: contract
+      - run: sha256sum contract/target/wasm32-wasip2/release/human_pass.wasm
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm test
+      - run: node --test packages/js/test/all.test.js packages/bots/bots.test.mjs
+      - run: node spec/make-vectors.mjs && git diff --exit-code spec
+      - run: python3 -m unittest
+        working-directory: packages/python
+      - run: npm ci && npm test
+        working-directory: bnb

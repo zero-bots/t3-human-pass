@@ -1,6 +1,6 @@
 [package]
 name = "human-pass"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "Apache-2.0"
 description = "ZeroBots Human Pass on T3N: a private 'verified human' credential agents can only ask yes/no questions of. Built from Terminal-3/agent-vault-starter."
@@ -12,6 +12,7 @@ crate-type = ["cdylib", "lib"]
 wit-bindgen = { version = "0.49", default-features = false, features = ["macros", "realloc"] }
 serde = { version = "1.0", default-features = false, features = ["derive", "alloc"] }
 serde_json = { version = "1.0", default-features = false, features = ["alloc"] }
+sha2 = { version = "0.10", default-features = false }
 hex = { version = "0.4", default-features = false, features = ["alloc"] }
 
 [profile.release]

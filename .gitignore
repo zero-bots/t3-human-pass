@@ -6,3 +6,5 @@ contract/target
 .vercel
 t3n-ids.local.json
 data/
+packages/**/__pycache__/
+bnb/node_modules/

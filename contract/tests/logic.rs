@@ -1,33 +1,82 @@
 use human_pass::logic::*;
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
 
-const USER: &[u8] = &[0x11; 20];
-const ISSUER: &[u8] = &[0x22; 20];
-const AGENT: &[u8] = &[0x33; 20];
+const USER: &str = "1111111111111111111111111111111111111111";
+const ISSUER: &str = "2222222222222222222222222222222222222222";
+const AGENT: &str = "3333333333333333333333333333333333333333";
+const NOW: u64 = 1_800_000_000;
 
-#[test]
-fn only_the_issuer_acting_for_a_user_can_issue() {
-    assert_eq!(issuer_key(Some(USER), Some(ISSUER), true, Some(ISSUER)), Ok(key(USER)));
-    assert_eq!(issuer_key(Some(USER), Some(AGENT), true, Some(ISSUER)), Err(PassError::NotIssuer));
-    assert_eq!(issuer_key(Some(USER), Some(USER), false, Some(ISSUER)), Err(PassError::NotIssuer));
-    assert_eq!(issuer_key(Some(ISSUER), Some(ISSUER), false, Some(ISSUER)), Err(PassError::NotDelegated));
-    assert_eq!(issuer_key(Some(USER), Some(ISSUER), true, None), Err(PassError::IssuerNotConfigured));
+struct Mem(BTreeMap<String, Vec<u8>>);
+impl Store for Mem {
+    fn get(&self, m: &str, k: &str) -> Result<Option<Vec<u8>>, String> { Ok(self.0.get(&format!("{m}/{k}")).cloned()) }
+    fn put(&mut self, m: &str, k: &str, v: &[u8]) -> Result<(), String> { self.0.insert(format!("{m}/{k}"), v.to_vec()); Ok(()) }
+    fn delete(&mut self, m: &str, k: &str) -> Result<bool, String> { Ok(self.0.remove(&format!("{m}/{k}")).is_some()) }
+}
+
+fn new() -> Mem {
+    let mut m = Mem(BTreeMap::new());
+    m.put("config", "issuer", ISSUER.as_bytes()).unwrap();
+    m
+}
+fn run(m: &mut Mem, caller: &str, now: u64, f: &str, input: Value) -> Result<Value, Fail> {
+    call(m, &Ctx { user: Some(USER.into()), caller: Some(caller.into()), now }, f, input.to_string().as_bytes())
+}
+fn issue(m: &mut Mem) {
+    run(m, ISSUER, NOW, "issue", json!({ "human": true, "score": 72, "has_pass": true, "salt": "ab".repeat(32) })).unwrap();
 }
 
 #[test]
-fn check_answers_yes_no_and_expires() {
-    let p = parse_issue(br#"{"human":true,"score":72,"has_pass":true}"#, 1_000).unwrap();
-    let r = parse_rules(br#"{"rules":{"min_score":70,"has_pass":true}}"#).unwrap();
-    let a = evaluate(Some(&p), &r, 2_000);
-    assert!(a["verified_human"] && a["min_score"] && a["has_pass"]);
-    let late = evaluate(Some(&p), &r, 1_000 + PASS_TTL_SECS);
-    assert!(!late["verified_human"] && !late["min_score"]);
-    assert!(!evaluate(None, &Rules::default(), 0)["verified_human"]);
-    assert!(!evaluate(Some(&p), &parse_rules(br#"{"rules":{"min_score":90}}"#).unwrap(), 2_000)["min_score"]);
+fn only_the_issuer_can_write_a_pass() {
+    let mut m = new();
+    let p = json!({ "human": true, "score": 72, "has_pass": true });
+    assert_eq!(run(&mut m, AGENT, NOW, "issue", p.clone()), Err(Fail::NotIssuer));
+    assert_eq!(run(&mut m, USER, NOW, "issue", p.clone()), Err(Fail::NotIssuer));
+    assert!(run(&mut m, ISSUER, NOW, "issue", p).is_ok());
 }
 
 #[test]
-fn bad_input_is_refused() {
-    assert!(parse_issue(br#"{"human":true,"score":101,"has_pass":false}"#, 0).is_err());
-    assert!(parse_issue(br#"{"human":true,"score":5,"has_pass":false,"wallet":"0x1"}"#, 0).is_err());
-    assert_eq!(parse_rules(b"").unwrap(), Rules::default());
+fn a_pass_answers_yes_then_expires() {
+    let mut m = new();
+    issue(&mut m);
+    assert_eq!(run(&mut m, AGENT, NOW, "check", json!({ "rules": { "min_score": 70 } })).unwrap()["ok"], true);
+    assert_eq!(run(&mut m, USER, NOW + PASS_DAYS * DAY, "check", json!({})).unwrap()["ok"], false);
+}
+
+#[test]
+fn an_agent_never_sees_the_score_the_salt_or_the_person() {
+    let mut m = new();
+    issue(&mut m);
+    let out = run(&mut m, AGENT, NOW, "check", json!({ "rules": { "min_score": 70, "has_pass": true }, "place": "shop", "visitor": true })).unwrap().to_string();
+    assert!(!out.contains("72,") && !out.contains("72}"));
+    assert!(!out.contains(&"ab".repeat(32)) && !out.contains(USER));
+    assert_eq!(run(&mut m, AGENT, NOW, "overview", json!({})), Err(Fail::OwnerOnly));
+    assert_eq!(run(&mut m, AGENT, NOW, "limit", json!({ "agent": AGENT })), Err(Fail::OwnerOnly));
+}
+
+#[test]
+fn stopping_everything_turns_every_answer_to_no() {
+    let mut m = new();
+    issue(&mut m);
+    run(&mut m, USER, NOW, "limit", json!({ "stopped": true })).unwrap();
+    let r = run(&mut m, AGENT, NOW, "check", json!({})).unwrap();
+    assert_eq!((r["ok"].clone(), r["answers"]["verified_human"].clone(), r["refused"].clone()), (json!(false), json!(false), json!("stopped")));
+}
+
+#[test]
+fn passes_written_by_version_one_still_work() {
+    let mut m = new();
+    m.put("pass", USER, br#"{"human":true,"score":80,"has_pass":true,"issued_at":1799990000,"expires_at":1802582000}"#).unwrap();
+    let r = run(&mut m, AGENT, NOW, "check", json!({ "rules": { "min_age_days": 1 } })).unwrap();
+    assert_eq!((r["answers"]["verified_human"].clone(), r["answers"]["min_age_days"].clone()), (json!(true), json!(false)));
+}
+
+#[test]
+fn a_new_issuer_key_waits_48_hours() {
+    let mut m = new();
+    issue(&mut m);
+    m.put("config", "issuer", AGENT.as_bytes()).unwrap();
+    let p = json!({ "human": true, "score": 1, "has_pass": true });
+    assert_eq!(run(&mut m, AGENT, NOW, "issue", p.clone()).unwrap()["issued"], false);
+    assert_eq!(run(&mut m, AGENT, NOW + 2 * DAY, "issue", p).unwrap()["issued"], true);
 }

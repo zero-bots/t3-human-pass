@@ -1,0 +1,11 @@
+{
+  "name": "human-pass",
+  "version": "0.2.0",
+  "description": "Ask if a real human is behind an account. Hear yes or no, and nothing else.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": { "human-pass": "./bin/cli.js" },
+  "exports": { ".": "./src/index.js", "./engine": "./src/engine.js", "./gateway": "./src/gateway.js", "./gate": "./src/gate.js", "./badge": "./src/badge.js" },
+  "files": ["src", "bin", "README.md"],
+  "engines": { "node": ">=20" }
+}

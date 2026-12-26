@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "human-pass"
+version = "0.2.0"
+description = "Ask if a real human is behind an account. Hear yes or no, and nothing else."
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+
+[tool.setuptools]
+py-modules = ["human_pass"]

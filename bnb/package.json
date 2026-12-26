@@ -1,0 +1,7 @@
+{
+  "name": "human-gate",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "@ethereumjs/vm": "^10.0.0", "@ethereumjs/evm": "^10.0.0", "solc": "0.8.30", "viem": "^2.21.0" }
+}

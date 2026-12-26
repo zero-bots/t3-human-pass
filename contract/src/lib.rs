@@ -1,11 +1,14 @@
-//! `z:<tenant>:pass`: ZeroBots Human Pass on T3N. The ZeroBots issuer service
-//! writes a user's pass after checking their wallet on BNB Chain; any agent the
-//! user granted can ask "is this user a verified human?" and gets yes/no only.
+//! `z:<tenant>:pass`: a private "a real human is behind this account" pass on T3N.
+//! The issuer service writes a person's pass after checking their wallet on BNB
+//! Chain. An agent the person allowed can ask questions and hears yes or no.
 //!
 //! Maps (create before first use, read/write for this contract only):
-//! - `pass`:   hex(user DID) -> Pass as JSON
-//! - `config`: "issuer" -> hex(issuer service DID), written by the tenant
+//! - `pass`:   hex(user DID) -> Pass
+//! - `policy`: hex(user DID) -> limits the person put on each agent
+//! - `log`:    hex(user DID) -> the last 50 questions, hash-chained
+//! - `config`: "issuer" -> hex(issuer DID), written by the tenant
 //!
+//! All rules live in `logic.rs`. This file only connects them to the T3N host.
 //! Structure and host bindings follow Terminal-3/agent-vault-starter (Apache-2.0).
 
 extern crate alloc;
@@ -18,9 +21,7 @@ mod guest {
     use alloc::string::{String, ToString};
     use alloc::vec::Vec;
 
-    use serde_json::json;
-
-    use super::logic::{self, Pass, PassError};
+    use super::logic::{self, Ctx, Store};
 
     wit_bindgen::generate!({ world: "human-pass", path: "wit", generate_all });
 
@@ -28,64 +29,48 @@ mod guest {
     use host::interfaces::{kv_store, logging};
     use host::tenant::tenant_context;
 
+    struct Host;
+
     fn map(tail: &str) -> String {
         format!("z:{}:{}", hex::encode(tenant_context::tenant_did()), tail)
     }
 
-    fn issuer() -> Result<Option<Vec<u8>>, String> {
-        let raw = kv_store::get(&map(logic::CONFIG_MAP_TAIL), logic::ISSUER_KEY)?;
-        Ok(raw.and_then(|h| hex::decode(h).ok()))
+    impl Store for Host {
+        fn get(&self, m: &str, key: &str) -> Result<Option<Vec<u8>>, String> {
+            kv_store::get(&map(m), key.as_bytes())
+        }
+        fn put(&mut self, m: &str, key: &str, value: &[u8]) -> Result<(), String> {
+            kv_store::put(&map(m), key.as_bytes(), value)
+        }
+        fn delete(&mut self, m: &str, key: &str) -> Result<bool, String> {
+            kv_store::delete(&map(m), key.as_bytes())
+        }
     }
 
-    fn issuer_key() -> Result<Vec<u8>, String> {
-        let iss = issuer()?;
-        logic::issuer_key(
-            tenant_context::calling_user_did().as_deref(),
-            tenant_context::authenticated_did().as_deref(),
-            tenant_context::is_delegated(),
-            iss.as_deref(),
-        )
-        .map_err(|e| e.to_string())
-    }
-
-    fn reply(value: serde_json::Value) -> Result<Vec<u8>, String> {
-        serde_json::to_vec(&value).map_err(|e| e.to_string())
+    fn run(function: &str, req: GenericInput) -> Result<Vec<u8>, String> {
+        let ctx = Ctx {
+            user: tenant_context::calling_user_did().map(hex::encode),
+            caller: tenant_context::authenticated_did().map(hex::encode),
+            now: tenant_context::cluster_timestamp_secs(),
+        };
+        let out = logic::call(&mut Host, &ctx, function, req.input.as_deref().unwrap_or(&[])).map_err(|e| e.to_string())?;
+        // The receipt digest goes into this transaction's Merkle leaf, so a receipt can be checked against T3N.
+        if let Some(d) = out["receipt"]["digest"].as_str().and_then(|d| hex::decode(d).ok()) {
+            kv_store::set_claims_digest(&d)?;
+        }
+        logging::info(&format!("{function}: done"))?;
+        serde_json::to_vec(&out).map_err(|e| e.to_string())
     }
 
     struct Component;
 
     impl Guest for Component {
-        fn issue(req: GenericInput) -> Result<Vec<u8>, String> {
-            let key = issuer_key()?;
-            let input = req.input.as_deref().ok_or_else(|| PassError::InvalidInput("missing input".to_string()).to_string())?;
-            let pass = logic::parse_issue(input, tenant_context::cluster_timestamp_secs()).map_err(|e| e.to_string())?;
-            kv_store::put(&map(logic::PASS_MAP_TAIL), &key, &serde_json::to_vec(&pass).map_err(|e| e.to_string())?)?;
-            logging::info("issue: pass written")?;
-            reply(json!({ "issued": true, "expires_at": pass.expires_at, "custom": { "pass_op": "issue", "human": pass.human.to_string() } }))
-        }
-
-        fn check(req: GenericInput) -> Result<Vec<u8>, String> {
-            let key = logic::subject_key(tenant_context::calling_user_did().as_deref()).map_err(|e| e.to_string())?;
-            let rules = logic::parse_rules(req.input.as_deref().unwrap_or(&[])).map_err(|e| e.to_string())?;
-            let pass: Option<Pass> = kv_store::get(&map(logic::PASS_MAP_TAIL), &key)?.and_then(|b| serde_json::from_slice(&b).ok());
-            let answers = logic::evaluate(pass.as_ref(), &rules, tenant_context::cluster_timestamp_secs());
-            let yes = answers.get("verified_human").copied().unwrap_or(false);
-            reply(json!({ "answers": answers, "custom": { "pass_op": "check", "verified_human": yes.to_string() } }))
-        }
-
-        fn revoke(_req: GenericInput) -> Result<Vec<u8>, String> {
-            let key = issuer_key()?;
-            let deleted = kv_store::delete(&map(logic::PASS_MAP_TAIL), &key)?;
-            logging::info("revoke: pass removed")?;
-            reply(json!({ "revoked": deleted, "custom": { "pass_op": "revoke" } }))
-        }
-
-        fn forget(_req: GenericInput) -> Result<Vec<u8>, String> {
-            let key = logic::self_only_key(tenant_context::calling_user_did().as_deref(), tenant_context::is_delegated()).map_err(|e| e.to_string())?;
-            let deleted = kv_store::delete(&map(logic::PASS_MAP_TAIL), &key)?;
-            logging::info("forget: pass deleted")?;
-            reply(json!({ "deleted": deleted, "custom": { "pass_op": "forget" } }))
-        }
+        fn issue(req: GenericInput) -> Result<Vec<u8>, String> { run("issue", req) }
+        fn check(req: GenericInput) -> Result<Vec<u8>, String> { run("check", req) }
+        fn revoke(req: GenericInput) -> Result<Vec<u8>, String> { run("revoke", req) }
+        fn forget(req: GenericInput) -> Result<Vec<u8>, String> { run("forget", req) }
+        fn limit(req: GenericInput) -> Result<Vec<u8>, String> { run("limit", req) }
+        fn overview(req: GenericInput) -> Result<Vec<u8>, String> { run("overview", req) }
     }
 
     export!(Component);
