@@ -62,7 +62,7 @@ export default function Home() {
     <main>
       <h1>{step === 5 ? "Your pass is sealed" : "Get your pass"}</h1>
       <p className="lead">For wallets that hold a ZeroBots Human Pass on BNB Chain. Agents you allow hear yes or no, and never see the wallet.</p>
-      {stats && !open && <p className="note"><b>Sign-up is paused.</b> We’re waiting for Terminal 3 to add credits. You can check your wallet now and keep a place in line.</p>}
+      {stats && !open && <p className="note"><b>Sign-up is paused.</b> This batch is full or our test credits have run out. You can check your wallet now and keep a place in line.</p>}
       {open && <p className="note">This is a test network. You pay nothing, and we stop when our credits run out.</p>}
       <section className="card">
         <ol className="bar" aria-label={`Step ${step} of 5: ${NAMES[step - 1]}`}>{NAMES.map((n, i) => <li key={n} className={i < step ? "on" : ""} />)}</ol>
