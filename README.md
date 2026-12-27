@@ -31,7 +31,7 @@ if (r.ok) { /* a human stands behind it */ }
 | Part | State |
 |---|---|
 | Contract 0.1 on Terminal 3 testnet (contract 1280) | runs, full run recorded 22 Dec 2026 |
-| Sign-up app at [t3app.zerobots.network](https://t3app.zerobots.network) | ended on 27 Dec 2026, reopen with `lib/ended.js` |
+| Sign-up app at [t3app.zerobots.network](https://t3app.zerobots.network) | open to the first 10 people since 27 Dec 2026, testnet |
 | Contract 0.2: limits, question log, receipts, shop codes | written and tested, not deployed |
 | JavaScript and Python packages, MCP server, command line | written and tested, not on npm or PyPI |
 | Telegram and Discord door bots | tested against stand-ins, no live group |
