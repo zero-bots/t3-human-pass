@@ -499,7 +499,7 @@ Yes or no | The agent and the shop | Up to them |
 - It’s only as good as ZeroBots’ checks of a wallet. Someone with several aged wallets could pass more than once.
 - Today we hold the key of each Terminal 3 account we create.
 - It relies on Terminal 3’s hardware being sound.
-- Every new account needs credits, so sign-up is paused.
+- Every new account needs credits. We pay them for the first 10 people, so sign-up stops there for now.
 
 ## Run your own
 
