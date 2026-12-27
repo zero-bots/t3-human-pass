@@ -2,7 +2,7 @@ import { $, el } from "./ui.js";
 import { Engine, DAY, logIntact } from "./lib/engine.js";
 import { verifyReceipt, signReceipt, newKeys } from "./lib/receipt.js";
 import { createGateway } from "./lib/gateway.js";
-fetch("https://t3app.zerobots.network/api/stats").then((r) => r.json()).then((j) => { if (!Number.isInteger(j.passes)) throw 0; $("rn").textContent = j.passes; $("live").textContent = `Sign-up server answered. Sign-up is ${j.open ? "open" : "paused"}, ${j.passes} real passes.`; }).catch(() => { $("live").textContent = "The sign-up server can't be read from here. The last count, on 26 Dec 2026, was 0."; });
+fetch("https://t3app.zerobots.network/api/stats").then((r) => r.json()).then((j) => { if (!Number.isInteger(j.passes)) throw 0; $("rn").textContent = j.passes; $("live").textContent = `Sign-up server answered. Sign-up is ${j.open ? "open" : "closed"}, ${j.passes} real passes.`; }).catch(() => { $("live").textContent = "The sign-up server can't be read from here. The last count, on 26 Dec 2026, was 0."; });
 const cost = () => { const n = +$("cp").value; $("cn").textContent = `${(n * 10000).toLocaleString("en")} credits available`; $("cs").textContent = `${n} ${n === 1 ? "person" : "people"}, about ${(n * 440).toLocaleString("en")} of them really spent.`; }; $("cp").oninput = cost; cost();
 
 const N = 1_800_000_000, G = { human: true, score: 82, has_pass: true, salt: "ab".repeat(32) };
