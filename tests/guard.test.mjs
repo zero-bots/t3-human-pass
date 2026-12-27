@@ -30,4 +30,4 @@ test("waiting list keeps places, stores no wallet, and moves up when someone is 
   g.recordPass("did:t3n:aa", W); assert.deepEqual(g.joinWaiting(B), { place: 1, waiting: 1 }); assert.ok(g.passOf(W)); g.forgetPass(W); assert.equal(g.passOf(W), null);
   rmSync("data/test-wait.json", { force: true }); rmSync("data/test-passes.json", { force: true });
 });
-test("a full batch closes sign-up", () => { process.env.SIGNUPS_OPEN = "true"; process.env.SIGNUPS_MAX = "0"; assert.equal(signupsOpen(false), false); delete process.env.SIGNUPS_MAX; assert.equal(signupsOpen(false), true); assert.equal(signupsOpen(true), false); });
+test("a full batch closes sign-up", () => { process.env.SIGNUPS_OPEN = "true"; process.env.SIGNUPS_MAX = "0"; assert.equal(signupsOpen(), false); delete process.env.SIGNUPS_MAX; assert.equal(signupsOpen(), true); });
