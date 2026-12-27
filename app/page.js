@@ -8,7 +8,7 @@ const post = async (url, body) => {
   return j;
 };
 const proofText = (w, at) => `Yesper, a ZeroBots pass on Terminal 3\nWallet: ${w}\nTime: ${at}\nThis signature only proves I control this wallet. It costs nothing and moves no funds.`;
-const STEPS = [["wallet", "Reading ZeroBots on BNB Chain"], ["code", "Checking your code"], ["account", "Opening your Terminal 3 account"], ["permissions", "Setting who may ask"], ["pass", "Sealing the pass"], ["question", "Asking the first question"]];
+const STEPS = [["wallet", "Reading ZeroBots on BNB Chain"], ["code", "Checking your code"], ["account", "Opening your Terminal 3 account"], ["credits", "Adding your test credits"], ["permissions", "Setting who may ask"], ["pass", "Sealing the pass"], ["question", "Asking the first question"]];
 const NAMES = ["Wallet", "Proof", "Email", "Code", "Pass"];
 
 export default function Home() {
