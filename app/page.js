@@ -1,11 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Quests from "./Quests";
 
 const post = async (url, body) => {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error || "Something went wrong. Try again."), { why: j.why });
+  if (!r.ok) throw new Error(j.error || "Something went wrong. Try again.");
   return j;
 };
 const proofText = (w, at) => `Yesper, a ZeroBots pass on Terminal 3\nWallet: ${w}\nTime: ${at}\nThis signature only proves I control this wallet. It costs nothing and moves no funds.`;
@@ -13,7 +12,7 @@ const STEPS = [["wallet", "Reading ZeroBots on BNB Chain"], ["code", "Checking y
 const NAMES = ["Wallet", "Proof", "Email", "Code", "Pass"];
 
 export default function Home() {
-  const [step, setStep] = useState(1), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [noPass, setNoPass] = useState(false);
+  const [step, setStep] = useState(1), [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const [wallet, setWallet] = useState(""), [start, setStart] = useState(null), [txHash, setTxHash] = useState("");
   const [proof, setProof] = useState(""), [email, setEmail] = useState(""), [first, setFirst] = useState(""), [last, setLast] = useState("");
   const [consent, setConsent] = useState(false), [code, setCode] = useState(""), [result, setResult] = useState(null), [stats, setStats] = useState(null);
@@ -22,7 +21,7 @@ export default function Home() {
   // Come back to where you were: wallet and proof for 30 minutes in this tab. Email and name are never kept.
   useEffect(() => { try { const d = JSON.parse(sessionStorage.getItem("draft")); if (d && Date.now() - d.at < 28 * 60e3) { setWallet(d.wallet); setProof(d.proof); setStep(3); } } catch {} }, []);
   useEffect(() => { if (err) errBox.current?.focus(); }, [err]);
-  const run = (f) => async (e) => { e?.preventDefault?.(); setErr(""); setNoPass(false); setBusy(true); try { await f(); } catch (x) { setErr(x.message); setNoPass(x.why === "no_pass"); } finally { setBusy(false); } };
+  const run = (f) => async (e) => { e?.preventDefault?.(); setErr(""); setBusy(true); try { await f(); } catch (x) { setErr(x.message); } finally { setBusy(false); } };
   const open = stats?.open;
 
   const proved = (p, w) => { setProof(p); sessionStorage.setItem("draft", JSON.stringify({ wallet: w, proof: p, at: Date.now() })); setStep(3); };
@@ -90,8 +89,6 @@ export default function Home() {
           <pre>{result.answers ? JSON.stringify(result.answers, null, 2) : "It couldn't ask this time. Your pass is there."}</pre><p>Account <span className="mono">{result.did}</span></p>{manage}</>}
         {err && <p className="err" role="alert" tabIndex={-1} ref={errBox}>{err}</p>}
       </section>
-      {noPass && <Quests key="get" ids={[0]} title="Get a Human Pass first" />}
-      {(step === 5 || line?.has) && <Quests key="more" ids={[3, 4]} title="Quests for verified humans" />}
       {stats && <section className="card"><span className="big">{stats.passes}</span><p className="dim" style={{ margin: "8px 0 0" }}>real passes made here. Our own tests don’t count.</p></section>}
       <footer><a href="https://yesper.gmcrypto.work/proof.html">What works today</a><a href="https://github.com/zero-bots/t3-human-pass">Code</a><a href="/api/stats">Public numbers</a><a href="mailto:contact@zerobots.network">contact@zerobots.network</a></footer>
     </main>
